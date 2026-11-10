@@ -1,0 +1,35 @@
+package com.lifesbudget.data.local
+
+//this will have the SQL queries for getting data
+
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Update
+import com.lifesbudget.domain.Vehicle
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface VehicleDao {
+
+    //every vehicle that belongs to the user, newest year first
+    //Flow is the list updates whenever vehicle is edited or added
+
+    @Query("SELECT * FROM vehicles WHERE userId = :userId ORDER BY year DESC")
+    fun getVehiclesByUser(userId: String): Flow<List<Vehicle>>
+
+    @Query("SELECT * FROM vehicles WHERE id = :id LIMIT 1")
+    suspend fun getVehicleById(id: Int): Vehicle?
+
+    //returns the new rows id
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertVehicle(vehicle: Vehicle): Long
+
+    @Update
+    suspend fun updateVehicle(vehicle: Vehicle)
+
+    @Delete
+    suspend fun deleteVehicle(vehicle: Vehicle)
+}

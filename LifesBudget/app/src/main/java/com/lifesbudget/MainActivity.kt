@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.lifesbudget.ui.addvehiclescreen.AddVehicleScreenRoot
 import com.lifesbudget.ui.authscreen.AuthScreenRoot
 import com.lifesbudget.ui.homescreen.HomeScreenRoot
 import com.lifesbudget.ui.theme.LifesBudgetTheme
@@ -37,10 +38,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-/**
- * Holds every screen in the app. Each composable("...") is one screen (a "route").
- * More routes (add vehicle, vehicle details, etc.) get added here in later steps.
- */
+
 @Composable
 fun LifesBudgetNavigation(
     mainViewModel: MainViewModel = hiltViewModel()
@@ -76,7 +74,16 @@ fun LifesBudgetNavigation(
         }
 
         composable("home") {
-            HomeScreenRoot()
+            HomeScreenRoot(
+                onAddVehicleClick = { navController.navigate("add_vehicle") }
+            )
+        }
+
+        composable("add_vehicle") {
+            AddVehicleScreenRoot(
+                //popBackStack = go back to the screen before
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
     }
 }

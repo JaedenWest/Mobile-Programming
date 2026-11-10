@@ -49,7 +49,6 @@ class AuthRepositoryImpl @Inject constructor(
     }
 
     // email only, so we just sign out of Firebase
-    // (the Google sign-in cleanup from the grocery list isn't needed)
     override suspend fun logout() {
         firebaseAuth.signOut()
     }

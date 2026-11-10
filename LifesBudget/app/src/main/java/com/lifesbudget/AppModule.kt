@@ -3,14 +3,19 @@ package com.lifesbudget
 import com.google.firebase.auth.FirebaseAuth
 import com.lifesbudget.data.auth.AuthRepository
 import com.lifesbudget.data.auth.AuthRepositoryImpl
+import com.lifesbudget.data.local.LifesBudgetDatabase
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
+import android.content.Context
+import androidx.room.Room
+import com.lifesbudget.data.local.VehicleDao
+import com.lifesbudget.data.local.VehicleRepository
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 
-// The Room database and vehicle repository will be added here in step 2.
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
@@ -25,5 +30,33 @@ object AppModule {
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth {
         return FirebaseAuth.getInstance()
+    }
+
+    //local Data
+    @Provides
+    @Singleton
+    fun provideLifesBudgetDatabase(
+        @ApplicationContext context: Context
+    ): LifesBudgetDatabase {
+        return Room.databaseBuilder(
+            context,
+            LifesBudgetDatabase::class.java,
+            "lifesbudget_database"
+        )
+            .fallbackToDestructiveMigration(dropAllTables = true)
+            .build()
+    }
+
+    //pulls vehicle dao from database
+    @Provides
+    fun provideVehicleDao(database: LifesBudgetDatabase): VehicleDao {
+        return database.vehicleDao()
+    }
+
+    //creates the vehicles repository wrapping
+    @Provides
+    @Singleton
+    fun provideVehicleRepository(vehicleDao: VehicleDao): VehicleRepository {
+        return VehicleRepository(vehicleDao)
     }
 }
