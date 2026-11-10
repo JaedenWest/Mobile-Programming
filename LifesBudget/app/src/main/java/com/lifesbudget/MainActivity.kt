@@ -1,0 +1,82 @@
+package com.lifesbudget
+
+import android.os.Bundle
+import android.util.Log
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import com.lifesbudget.ui.authscreen.AuthScreenRoot
+import com.lifesbudget.ui.homescreen.HomeScreenRoot
+import com.lifesbudget.ui.theme.LifesBudgetTheme
+import dagger.hilt.android.AndroidEntryPoint
+
+@AndroidEntryPoint
+class MainActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Log.d("MainActivity", "OnCreate")
+
+        setContent {
+            LifesBudgetTheme {
+                Surface(modifier = Modifier.fillMaxSize()) {
+                    LifesBudgetNavigation()
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Holds every screen in the app. Each composable("...") is one screen (a "route").
+ * More routes (add vehicle, vehicle details, etc.) get added here in later steps.
+ */
+@Composable
+fun LifesBudgetNavigation(
+    mainViewModel: MainViewModel = hiltViewModel()
+) {
+    val navController = rememberNavController()
+    val currentUserId by mainViewModel.currentUserId.collectAsStateWithLifecycle()
+
+    // Automatically move between login and home whenever the user logs in or out
+    LaunchedEffect(currentUserId) {
+        if (currentUserId == null) {
+            navController.navigate("auth") {
+                popUpTo(0) { inclusive = true } // wipe the back stack when logged out
+            }
+        } else if (navController.currentDestination?.route == "auth") {
+            navController.navigate("home") {
+                popUpTo("auth") { inclusive = true } // so "back" doesn't return to login
+            }
+        }
+    }
+
+    NavHost(
+        navController = navController,
+        startDestination = if (currentUserId != null) "home" else "auth"
+    ) {
+        composable("auth") {
+            AuthScreenRoot(
+                onAuthSuccess = {
+                    navController.navigate("home") {
+                        popUpTo("auth") { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable("home") {
+            HomeScreenRoot()
+        }
+    }
+}

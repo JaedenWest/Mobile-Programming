@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "87399202897",
+    "project_id": "life-s-budget",
+    "storage_bucket": "life-s-budget.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:87399202897:android:a1fea883ffddcc0db63870",
+        "android_client_info": {
+          "package_name": "com.lifesbudget"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB2yNZ_0l256fkzRaQeE-xLNnESK6VVNq4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
