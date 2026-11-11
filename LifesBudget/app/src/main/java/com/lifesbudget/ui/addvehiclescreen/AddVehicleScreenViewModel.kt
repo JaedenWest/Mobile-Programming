@@ -4,9 +4,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.auth.AuthRepository
 import com.lifesbudget.data.local.VehicleRepository
+import com.lifesbudget.data.remote.VehicleInfoRepository
 import com.lifesbudget.domain.BodyType
+import com.lifesbudget.domain.CatalogModel
 import com.lifesbudget.domain.Vehicle
+import com.lifesbudget.domain.VehicleCatalog
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,27 +25,71 @@ data class AddVehicleUiState(
     val bodyType: BodyType = BodyType.SEDAN,
     val odometer: String = "",
     val milesPerMonth: String = "",
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    // the models offered in the Model dropdown (from NHTSA, or the backup list)
+    val modelOptions: List<CatalogModel> = emptyList(),
+    // true while we wait for NHTSA to answer (shows a spinner)
+    val isLoadingModels: Boolean = false,
+    // a note under the Model dropdown, e.g. "No internet, showing the built-in list"
+    val modelsNotice: String? = null
 )
 
 @HiltViewModel
 class AddVehicleScreenViewModel @Inject constructor(
     private val authRepository: AuthRepository,
-    private val vehicleRepository: VehicleRepository
+    private val vehicleRepository: VehicleRepository,
+    private val vehicleInfoRepository: VehicleInfoRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddVehicleUiState())
     val uiState: StateFlow<AddVehicleUiState> = _uiState.asStateFlow()
 
+    private var loadModelsJob: Job? = null
+
     // one function per field; each also clears any old error message
     fun onYearChanged(value: String) {
         _uiState.update { it.copy(year = value, errorMessage = null) }
+        loadModels()
     }
 
     fun onMakeChanged(value: String) {
         _uiState.update { it.copy(make = value, errorMessage = null) }
+        loadModels()
     }
 
+    private fun loadModels() {
+        val state = _uiState.value
+        val year = state.year.toIntOrNull()
+        if (year == null || state.make.isBlank()) return
+
+        loadModelsJob?.cancel()
+        loadModelsJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(isLoadingModels = true, modelOptions = emptyList(), modelsNotice = null)
+            }
+
+            val result = vehicleInfoRepository.getModels(state.make, year)
+
+            result.onSuccess { models ->
+                _uiState.update {
+                    it.copy(
+                        isLoadingModels = false,
+                        modelOptions = models,
+                        modelsNotice = if (models.isEmpty()) "No gas models found for $year ${state.make}." else null
+                    )
+                }
+            }.onFailure {
+                //if theres no internet do built in list
+                _uiState.update {
+                    it.copy(
+                        isLoadingModels = false,
+                        modelOptions = VehicleCatalog.modelsFor(state.make),
+                        modelsNotice = "Couldn't reach NHTSA, showing the built-in list."
+                    )
+                }
+            }
+        }
+    }
     fun onModelChanged(value: String) {
         _uiState.update { it.copy(model = value, errorMessage = null) }
     }

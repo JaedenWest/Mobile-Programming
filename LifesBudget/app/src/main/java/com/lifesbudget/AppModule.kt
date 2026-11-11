@@ -14,6 +14,10 @@ import androidx.room.Room
 import com.lifesbudget.data.local.VehicleDao
 import com.lifesbudget.data.local.VehicleRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
+import com.lifesbudget.data.remote.NhtsaApi
+import com.lifesbudget.data.remote.VehicleInfoRepository
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
 
 
 @Module
@@ -58,5 +62,23 @@ object AppModule {
     @Singleton
     fun provideVehicleRepository(vehicleDao: VehicleDao): VehicleRepository {
         return VehicleRepository(vehicleDao)
+    }
+
+    //online data(NHTSA API)
+
+    @Provides
+    @Singleton
+    fun provideNhtsaApi(): NhtsaApi {
+        return Retrofit.Builder()
+            .baseUrl(NhtsaApi.BASE_URL)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(NhtsaApi::class.java)
+    }
+
+    @Provides
+    @Singleton
+    fun provideVehicleInfoRepository(nhtsaApi: NhtsaApi): VehicleInfoRepository {
+        return VehicleInfoRepository(nhtsaApi)
     }
 }

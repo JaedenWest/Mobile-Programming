@@ -19,6 +19,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -33,6 +34,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifesbudget.domain.BodyType
+import com.lifesbudget.domain.VehicleCatalog
+import com.lifesbudget.ui.components.DropdownField
 
 @Composable
 fun AddVehicleScreenRoot(
@@ -90,7 +93,86 @@ fun AddVehicleScreen(
                 .padding(24.dp)
                 .verticalScroll(rememberScrollState()) // so the keyboard can't hide the Save button
         ) {
-            // In step 3 year/make/model become dropdowns from the built-in car list
+            // Year and Make come from the built-in list, Model comes from NHTSA
+            DropdownField(
+                label = "Year",
+                selected = uiState.year,
+                options = VehicleCatalog.years,
+                onSelected = onYearChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            DropdownField(
+                label = "Make",
+                selected = uiState.make,
+                options = VehicleCatalog.makes,
+                onSelected = onMakeChange,
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            DropdownField(
+                label = if (uiState.isLoadingModels) "Loading models..." else "Model",
+                selected = uiState.model,
+                // the models NHTSA sent back for this year + make
+                options = uiState.modelOptions.map { it.name },
+                onSelected = onModelChange,
+                // greyed out until there are models to pick from
+                enabled = uiState.modelOptions.isNotEmpty(),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            // spinner while waiting for NHTSA, or a note if something went wrong
+            if (uiState.isLoadingModels) {
+                Spacer(modifier = Modifier.height(8.dp))
+                LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+            } else if (uiState.modelsNotice != null) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = uiState.modelsNotice,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+            Text("Body type (picked for you, tap to change)", style = MaterialTheme.typography.titleSmall)
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // a row of chips, one per BodyType; the selected one is highlighted
+            Row(
+                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                BodyType.entries.forEach { type ->
+                    FilterChip(
+                        selected = uiState.bodyType == type,
+                        onClick = { onBodyTypeChange(type) },
+                        label = { Text(type.label) },
+                        leadingIcon = {
+                            Icon(imageVector = type.icon, contentDescription = null)
+                        }
+                    )
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedTextField(
+                value = uiState.odometer,
+                onValueChange = onOdometerChange,
+                label = { Text("Current miles on the car") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedTextField(
+                value = uiState.milesPerMonth,
+                onValueChange = onMilesPerMonthChange,
+                label = { Text("About how many miles you drive each month") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.fillMaxWidth()
+            )
+/**
             OutlinedTextField(
                 value = uiState.year,
                 onValueChange = onYearChange,
@@ -164,7 +246,7 @@ fun AddVehicleScreen(
                     style = MaterialTheme.typography.bodySmall
                 )
             }
-
+*/
             Spacer(modifier = Modifier.height(24.dp))
             Button(
                 onClick = onSave,
