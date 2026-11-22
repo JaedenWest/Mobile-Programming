@@ -85,5 +85,11 @@ fun LifesBudgetNavigation(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
+        composable("vehicle_maintenance"){
+            AddMaintenanceScreenRoot(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
     }
 }
