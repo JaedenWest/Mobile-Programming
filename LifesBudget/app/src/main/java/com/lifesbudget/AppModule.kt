@@ -11,8 +11,10 @@ import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 import android.content.Context
 import androidx.room.Room
+import com.lifesbudget.data.local.MaintenanceDao
 import com.lifesbudget.data.local.VehicleDao
 import com.lifesbudget.data.local.VehicleRepository
+import com.lifesbudget.data.local.MaintenanceRepository
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.lifesbudget.data.remote.NhtsaApi
 import com.lifesbudget.data.remote.VehicleInfoRepository
@@ -62,6 +64,19 @@ object AppModule {
     @Singleton
     fun provideVehicleRepository(vehicleDao: VehicleDao): VehicleRepository {
         return VehicleRepository(vehicleDao)
+    }
+
+    //pulls maintenance dao from database
+    @Provides
+    fun provideMaintenanceDao(database: LifesBudgetDatabase): MaintenanceDao {
+        return database.maintenanceDao()
+    }
+
+    //creates the maintenance repository wrapping
+    @Provides
+    @Singleton
+    fun provideMaintenanceRepository(maintenanceDao: MaintenanceDao): MaintenanceRepository {
+        return MaintenanceRepository(maintenanceDao)
     }
 
     //online data(NHTSA API)

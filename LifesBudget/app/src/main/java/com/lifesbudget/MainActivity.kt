@@ -12,9 +12,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.lifesbudget.ui.addmaintenancescreen.AddMaintenanceScreenRoot
 import com.lifesbudget.ui.addvehiclescreen.AddVehicleScreenRoot
 import com.lifesbudget.ui.authscreen.AuthScreenRoot
 import com.lifesbudget.ui.homescreen.HomeScreenRoot
@@ -75,7 +78,8 @@ fun LifesBudgetNavigation(
 
         composable("home") {
             HomeScreenRoot(
-                onAddVehicleClick = { navController.navigate("add_vehicle") }
+                onAddVehicleClick = { navController.navigate("add_vehicle") },
+                onVehicleClick = {vehicleId -> navController.navigate("add_maintenance/$vehicleId")}
             )
         }
 
@@ -86,7 +90,10 @@ fun LifesBudgetNavigation(
             )
         }
 
-        composable("vehicle_maintenance"){
+        composable(
+            route = "add_maintenance/{vehicleId}",
+            arguments = listOf(navArgument("vehicleId") { type = NavType.IntType })
+        ) {
             AddMaintenanceScreenRoot(
                 onNavigateBack = { navController.popBackStack() }
             )

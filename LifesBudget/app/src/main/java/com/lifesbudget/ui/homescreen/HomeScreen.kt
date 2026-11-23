@@ -52,14 +52,17 @@ import kotlinx.coroutines.launch
 @Composable
 fun HomeScreenRoot(
     viewModel: HomeScreenViewModel = hiltViewModel(),
-    onAddVehicleClick: () -> Unit
+    onAddVehicleClick: () -> Unit,
+    onVehicleClick: (Int) -> Unit
 ) {
     val vehicles by viewModel.vehicles.collectAsStateWithLifecycle()
 
     HomeScreen(
         vehicles = vehicles,
         onAddVehicleClick = onAddVehicleClick,
-        onSignOut = { viewModel.logout() }
+        onSignOut = { viewModel.logout() },
+        onVehicleClick = onVehicleClick
+
     )
 }
 
@@ -69,6 +72,7 @@ fun HomeScreen(
     vehicles: List<Vehicle>,
     onAddVehicleClick: () -> Unit,
     onSignOut: () -> Unit,
+    onVehicleClick: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
@@ -159,7 +163,10 @@ fun HomeScreen(
                         )
                     }
                     items(vehicles, key = { it.id }) { vehicle ->
-                        VehicleCard(vehicle = vehicle)
+                        VehicleCard(
+                            vehicle = vehicle,
+                            onClick = { onVehicleClick(vehicle.id) }
+                        )
                     }
                 }
             }
@@ -170,11 +177,13 @@ fun HomeScreen(
 @Composable
 fun VehicleCard(
     vehicle: Vehicle,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val bodyType = BodyType.fromName(vehicle.bodyType)
 
     Card(
+        onClick = onClick,
         modifier = modifier.fillMaxWidth(),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
@@ -224,7 +233,8 @@ fun HomeScreenPreview() {
                 Vehicle(2, "preview", 2021, "Ford", "F-150", "TRUCK", 30100, 0L, 1500)
             ),
             onAddVehicleClick = {},
-            onSignOut = {}
+            onSignOut = {},
+            onVehicleClick = {}
         )
     }
 }
@@ -233,6 +243,6 @@ fun HomeScreenPreview() {
 @Composable
 fun HomeScreenEmptyPreview() {
     MaterialTheme {
-        HomeScreen(vehicles = emptyList(), onAddVehicleClick = {}, onSignOut = {})
+        HomeScreen(vehicles = emptyList(), onAddVehicleClick = {}, onSignOut = {}, onVehicleClick = {})
     }
 }
