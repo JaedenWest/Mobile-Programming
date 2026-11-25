@@ -3,10 +3,13 @@ package com.lifesbudget.ui.addvehiclescreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.auth.AuthRepository
+import com.lifesbudget.data.local.MaintenanceRepository
 import com.lifesbudget.data.local.VehicleRepository
 import com.lifesbudget.data.remote.VehicleInfoRepository
 import com.lifesbudget.domain.BodyType
 import com.lifesbudget.domain.CatalogModel
+import com.lifesbudget.domain.MaintenanceItem
+import com.lifesbudget.domain.MaintenanceSchedule
 import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.domain.VehicleCatalog
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -38,7 +41,8 @@ data class AddVehicleUiState(
 class AddVehicleScreenViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val vehicleRepository: VehicleRepository,
-    private val vehicleInfoRepository: VehicleInfoRepository
+    private val vehicleInfoRepository: VehicleInfoRepository,
+    private val maintenanceRepository: MaintenanceRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddVehicleUiState())
@@ -134,8 +138,10 @@ class AddVehicleScreenViewModel @Inject constructor(
         viewModelScope.launch {
             // who is logged in? (if nobody, don't save)
             val userId = authRepository.getCurrentUserId() ?: return@launch
+            val now = System.currentTimeMillis()
 
-            vehicleRepository.insertVehicle(
+            //save the vehicle:room gives back the row id
+            val newVehicleId = vehicleRepository.insertVehicle(
                 Vehicle(
                     userId = userId,
                     year = year!!,
@@ -146,7 +152,21 @@ class AddVehicleScreenViewModel @Inject constructor(
                     odometerDate = System.currentTimeMillis(),
                     milesPerMonth = milesPerMonth!!
                 )
-            )
+            ).toInt()
+            //give the new vehicle its body types standards job
+            //start counting from today and current miles
+            val defaultJobs = MaintenanceSchedule.defaultsFor(state.bodyType).map { default ->
+                MaintenanceItem(
+                    vehicleId = newVehicleId,
+                    name = default.name,
+                    intervalMiles = default.intervalMiles,
+                    intervalMonths = default.intervalMonths,
+                    lastDoneMiles = odometer,
+                    lastDoneDate = now
+                )
+            }
+            maintenanceRepository.insertItems(defaultJobs)
+
             onSaved()
         }
     }

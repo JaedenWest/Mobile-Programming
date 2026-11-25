@@ -46,6 +46,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifesbudget.domain.BodyType
 import com.lifesbudget.domain.Vehicle
+import com.lifesbudget.domain.MaintenanceStatus
+import com.lifesbudget.domain.VehicleWithStatus
+import com.lifesbudget.ui.vehiclescreen.statusColor
 import kotlinx.coroutines.launch
 
 // "Root" = connects the ViewModel to the screen
@@ -69,7 +72,7 @@ fun HomeScreenRoot(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    vehicles: List<Vehicle>,
+    vehicles: List<VehicleWithStatus>,
     onAddVehicleClick: () -> Unit,
     onSignOut: () -> Unit,
     onVehicleClick: (Int) -> Unit,
@@ -162,10 +165,10 @@ fun HomeScreen(
                             style = MaterialTheme.typography.titleMedium
                         )
                     }
-                    items(vehicles, key = { it.id }) { vehicle ->
+                    items(vehicles, key = { it.vehicle.id }) { vehicleWithStatus ->
                         VehicleCard(
-                            vehicle = vehicle,
-                            onClick = { onVehicleClick(vehicle.id) }
+                            vehicleWithStatus = vehicleWithStatus,
+                            onClick = { onVehicleClick(vehicleWithStatus.vehicle.id) }
                         )
                     }
                 }
@@ -176,10 +179,12 @@ fun HomeScreen(
 
 @Composable
 fun VehicleCard(
-    vehicle: Vehicle,
+    vehicleWithStatus: VehicleWithStatus,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val vehicle = vehicleWithStatus.vehicle
+    val mostUrgent = vehicleWithStatus.mostUrgent
     val bodyType = BodyType.fromName(vehicle.bodyType)
 
     Card(
@@ -207,10 +212,18 @@ fun VehicleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "%,d miles".format(vehicle.odometer),
-                    style = MaterialTheme.typography.bodySmall,
+                    text = "About %,d miles".format(MaintenanceStatus.estimatedMiles(vehicle)),                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
+                if(mostUrgent != null) {
+                    Text(
+                        text = "Next: ${mostUrgent.item.name} · ${MaintenanceStatus.message(mostUrgent)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = statusColor(mostUrgent.status)
+
+                        )
+                }
             }
             // right side: picture of the body type
             Icon(
@@ -229,8 +242,8 @@ fun HomeScreenPreview() {
     MaterialTheme {
         HomeScreen(
             vehicles = listOf(
-                Vehicle(1, "preview", 2018, "Toyota", "Camry", "SEDAN", 45210, 0L, 1200),
-                Vehicle(2, "preview", 2021, "Ford", "F-150", "TRUCK", 30100, 0L, 1500)
+                VehicleWithStatus(Vehicle(1, "preview", 2018, "Toyota", "Camry", "SEDAN", 45210, 0L, 1200), null),
+                VehicleWithStatus(Vehicle(2, "preview", 2021, "Ford", "F-150", "TRUCK", 30100, 0L, 1500), null)
             ),
             onAddVehicleClick = {},
             onSignOut = {},

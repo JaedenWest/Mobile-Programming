@@ -22,6 +22,7 @@ import com.lifesbudget.ui.addvehiclescreen.AddVehicleScreenRoot
 import com.lifesbudget.ui.authscreen.AuthScreenRoot
 import com.lifesbudget.ui.homescreen.HomeScreenRoot
 import com.lifesbudget.ui.theme.LifesBudgetTheme
+import com.lifesbudget.ui.vehiclescreen.VehicleScreenRoot
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
@@ -79,13 +80,23 @@ fun LifesBudgetNavigation(
         composable("home") {
             HomeScreenRoot(
                 onAddVehicleClick = { navController.navigate("add_vehicle") },
-                onVehicleClick = {vehicleId -> navController.navigate("add_maintenance/$vehicleId")}
+                onVehicleClick = {vehicleId -> navController.navigate("vehicle/$vehicleId")}
             )
         }
 
         composable("add_vehicle") {
             AddVehicleScreenRoot(
                 //popBackStack = go back to the screen before
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "vehicle/{vehicleId}",
+            arguments = listOf(navArgument("vehicleId") { type = NavType.IntType })
+        ) {
+            VehicleScreenRoot(
+                onAddMaintenanceClick = { vehicleId -> navController.navigate("add_maintenance/$vehicleId")},
                 onNavigateBack = { navController.popBackStack() }
             )
         }
@@ -98,5 +109,6 @@ fun LifesBudgetNavigation(
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
     }
 }
