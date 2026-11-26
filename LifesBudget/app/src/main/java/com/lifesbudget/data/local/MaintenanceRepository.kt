@@ -23,6 +23,11 @@ class MaintenanceRepository @Inject constructor(
         )
         return maintenanceDao.insertItem(maintenanceItem)
     }
+
+    fun getItemFlow(id: Int): Flow<MaintenanceItem?> {
+        return maintenanceDao.getItemFlow(id)
+    }
+
     suspend fun insertItems(maintenanceItems: List<MaintenanceItem>) {
         Log.d("MaintenanceRepository", "Items Inserted: " +
                 "${maintenanceItems.size} jobs - " + maintenanceItems.joinToString {it.name}

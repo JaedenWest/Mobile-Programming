@@ -20,6 +20,10 @@ interface VehicleDao {
     @Query("SELECT * FROM vehicles WHERE userId = :userId ORDER BY year DESC")
     fun getVehiclesByUser(userId: String): Flow<List<Vehicle>>
 
+    //one vehicle, kept up to date (its odometer can change when a job is marked done)
+    @Query("SELECT * FROM vehicles WHERE id = :id")
+    fun getVehicleFlow(id: Int): Flow<Vehicle?>
+
     @Query("SELECT * FROM vehicles WHERE id = :id LIMIT 1")
     suspend fun getVehicleById(id: Int): Vehicle?
 

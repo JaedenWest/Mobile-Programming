@@ -18,6 +18,10 @@ class VehicleRepository @Inject constructor(
         return vehicleDao.getVehicleById(id)
     }
 
+    fun getVehicleFlow(id: Int): Flow<Vehicle?> {
+        return vehicleDao.getVehicleFlow(id)
+    }
+
     suspend fun insertVehicle(vehicle: Vehicle): Long {
         Log.d("VehicleRepository", "Vehicle Inserted: " +
                 "${vehicle.year} ${vehicle.make} ${vehicle.model} ")

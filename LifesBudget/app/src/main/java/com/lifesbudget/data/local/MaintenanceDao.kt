@@ -19,6 +19,10 @@ interface MaintenanceDao {
     @Query("SELECT * FROM maintenance_items WHERE vehicleId = :vehicleId ORDER BY name")
     fun getItemsForVehicle(vehicleId: Int): Flow<List<MaintenanceItem>>
 
+    //one job, kept up to date (the job screen redraws when it's marked done)
+    @Query("SELECT * FROM maintenance_items WHERE id = :id")
+    fun getItemFlow(id: Int): Flow<MaintenanceItem?>
+
     @Query("SELECT * FROM maintenance_items WHERE id = :id LIMIT 1")
     suspend fun getItemById(id: Int): MaintenanceItem?
 
