@@ -54,6 +54,7 @@ fun AddMaintenanceScreenRoot(
 
     AddMaintenanceScreen(
         uiState = uiState,
+        onCostChange = viewModel::onCostChanged,
         onJobNameChange = viewModel::onJobNameChanged,
         onCustomNameChange = viewModel::onCustomNameChanged,
         onIntervalMilesChange = viewModel::onIntervalMilesChanged,
@@ -70,6 +71,7 @@ fun AddMaintenanceScreenRoot(
 @Composable
 fun AddMaintenanceScreen(
     uiState: AddMaintenanceUiState,
+    onCostChange: (String) -> Unit,
     onJobNameChange: (String) -> Unit,
     onCustomNameChange: (String) -> Unit,
     onIntervalMilesChange: (String) -> Unit,
@@ -117,6 +119,18 @@ fun AddMaintenanceScreen(
                 onSelected = onJobNameChange,
                 modifier = Modifier.fillMaxWidth()
             )
+
+            val alreadyOnCar = uiState.existingJobs.any {
+                it.name.equals(uiState.jobName.trim(), ignoreCase = true)
+            }
+            if (alreadyOnCar) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Already on this vehicle. Saving adds this service to its history.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             //only show the name box when "Custom" is picked
             if (uiState.jobName == CUSTOM_JOB) {
@@ -174,6 +188,15 @@ fun AddMaintenanceScreen(
                 Text(formatDate(uiState.lastDoneDate))
             }
 
+            Spacer(modifier = Modifier.height(12.dp))
+            OutlinedTextField(
+                value = uiState.cost,
+                onValueChange = onCostChange,
+                label = {Text("Cost (optional)") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                modifier = Modifier.fillMaxWidth()
+                )
             if (uiState.errorMessage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -243,7 +266,7 @@ fun AddMaintenanceScreen(
                     intervalMonths = 6,
                     lastDoneMiles = "45210"
                 ),
-                onJobNameChange = {}, onCustomNameChange = {}, onIntervalMilesChange = {},
+                onCostChange = {}, onJobNameChange = {}, onCustomNameChange = {}, onIntervalMilesChange = {},
                 onIntervalMonthsChange = {}, onLastDoneMilesChange = {}, onLastDoneDateChange = {},
                 onSave = {}, onNavigateBack = {}
             )

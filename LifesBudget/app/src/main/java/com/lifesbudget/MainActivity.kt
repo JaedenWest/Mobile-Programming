@@ -21,6 +21,7 @@ import com.lifesbudget.ui.addmaintenancescreen.AddMaintenanceScreenRoot
 import com.lifesbudget.ui.addvehiclescreen.AddVehicleScreenRoot
 import com.lifesbudget.ui.authscreen.AuthScreenRoot
 import com.lifesbudget.ui.homescreen.HomeScreenRoot
+import com.lifesbudget.ui.jobscreen.JobScreenRoot
 import com.lifesbudget.ui.theme.LifesBudgetTheme
 import com.lifesbudget.ui.vehiclescreen.VehicleScreenRoot
 import dagger.hilt.android.AndroidEntryPoint
@@ -97,7 +98,20 @@ fun LifesBudgetNavigation(
         ) {
             VehicleScreenRoot(
                 onAddMaintenanceClick = { vehicleId -> navController.navigate("add_maintenance/$vehicleId")},
+                onJobClick = {vehicleId, itemId -> navController.navigate("job/$vehicleId/$itemId") },
                 onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "job/{vehicleId}/{itemId}",
+            arguments = listOf(
+                navArgument("vehicleId") {type = NavType.IntType },
+                navArgument("itemId") { type = NavType.IntType }
+            )
+        ) {
+            JobScreenRoot(
+                onNavigateBack = {navController.popBackStack() }
             )
         }
 

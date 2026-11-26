@@ -50,6 +50,7 @@ import java.time.format.DateTimeFormatter
 fun VehicleScreenRoot(
     viewModel: VehicleScreenViewModel = hiltViewModel(),
     onAddMaintenanceClick: (Int) -> Unit,
+    onJobClick: (Int, Int) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val vehicle by viewModel.vehicle.collectAsStateWithLifecycle()
@@ -60,6 +61,7 @@ fun VehicleScreenRoot(
         items = items,
         //the Root fills in which vehicle, so the screen doesn't need to know the id
         onAddMaintenanceClick = { onAddMaintenanceClick(viewModel.vehicleId) },
+        onJobClick = { itemId -> onJobClick(viewModel.vehicleId, itemId) },
         onNavigateBack = onNavigateBack
     )
 }
@@ -70,6 +72,7 @@ fun VehicleScreen(
     vehicle: Vehicle?,
     items: List<ItemStatus>,
     onAddMaintenanceClick: () -> Unit,
+    onJobClick: (Int) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     Scaffold(
@@ -121,7 +124,10 @@ fun VehicleScreen(
                 }
             } else {
                 items(items, key = { it.item.id }) { itemStatus ->
-                    MaintenanceItemCard(itemStatus = itemStatus)
+                    MaintenanceItemCard(
+                        itemStatus = itemStatus,
+                        onClick = {onJobClick(itemStatus.item.id) }
+                    )
                 }
             }
         }
@@ -166,10 +172,14 @@ fun VehicleHeader(vehicle: Vehicle) {
 
 //one job: its name, how often, and when it was last done // with status color
 @Composable
-fun MaintenanceItemCard(itemStatus: ItemStatus) {
+fun MaintenanceItemCard(
+    itemStatus: ItemStatus,
+    onClick: () -> Unit = {}
+) {
     val item = itemStatus.item
 
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
             containerColor = statusColor(itemStatus.status), //background
@@ -239,6 +249,7 @@ fun VehicleScreenPreview() {
                 )
             ),
             onAddMaintenanceClick = {},
+            onJobClick = {},
             onNavigateBack = {}
         )
     }

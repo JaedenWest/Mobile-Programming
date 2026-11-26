@@ -4,15 +4,18 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.local.MaintenanceRepository
+import com.lifesbudget.data.local.ServiceRecordRepository
 import com.lifesbudget.data.local.VehicleRepository
 import com.lifesbudget.domain.BodyType
 import com.lifesbudget.domain.MaintenanceItem
 import com.lifesbudget.domain.MaintenanceSchedule
 import com.lifesbudget.domain.MaintenanceStatus
+import com.lifesbudget.domain.ServiceRecord
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -28,13 +31,16 @@ data class AddMaintenanceUiState(
     val intervalMonths: Int? = null,
     val lastDoneMiles: String = "",
     val lastDoneDate: Long = System.currentTimeMillis(), //starts as today
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val cost: String = "",
+    val existingJobs: List<MaintenanceItem> = emptyList()
 )
 
 @HiltViewModel
 class AddMaintenanceScreenViewModel @Inject constructor(
     private val maintenanceRepository: MaintenanceRepository,
     private val vehicleRepository: VehicleRepository,
+    private val serviceRecordRepository: ServiceRecordRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
 
@@ -51,28 +57,42 @@ class AddMaintenanceScreenViewModel @Inject constructor(
         viewModelScope.launch {
             val vehicle = vehicleRepository.getVehicleById(vehicleId)
             if (vehicle != null) {
+                val jobs = maintenanceRepository.getItemsForVehicle(vehicleId).first()
                 _uiState.update {
-                    it.copy(
-                        vehicleName = "${vehicle.year} ${vehicle.make} ${vehicle.model}",
-                        bodyType = BodyType.fromName(vehicle.bodyType),
-                        lastDoneMiles = MaintenanceStatus.estimatedMiles(vehicle).toString()
-                    )
+                    it.copy(existingJobs = jobs)
                 }
             }
         }
     }
 
+    private fun findExisting(name: String): MaintenanceItem? {
+        return _uiState.value.existingJobs.find { it.name.equals(name.trim(), ignoreCase = true)}
+    }
     fun onJobNameChanged(value: String) {
         //this is the maintenance job that we will be adjusting info for
+        val existing = findExisting(value)
         val default = MaintenanceSchedule.findDefault(_uiState.value.bodyType, value)
         _uiState.update {
-            it.copy(
-                jobName = value,
-                intervalMiles = default?.intervalMiles ?: it.intervalMiles,
-                intervalMonths = default?.intervalMonths ?: it.intervalMonths,
-                errorMessage = null
-            )
+            if (existing != null) {
+                it.copy(
+                    jobName = value,
+                    intervalMiles = existing.intervalMiles,
+                    intervalMonths = existing.intervalMonths,
+                    errorMessage = null
+                )
+            } else {
+                it.copy(
+                    jobName = value,
+                    intervalMiles = default?.intervalMiles ?: it.intervalMiles,
+                    intervalMonths = default?.intervalMonths ?: it.intervalMonths,
+                    errorMessage = null
+                )
+            }
         }
+    }
+
+    fun onCostChanged(value:String) {
+        _uiState.update { it.copy(cost = value, errorMessage = null) }
     }
 
     fun onCustomNameChanged(value: String) {
@@ -112,30 +132,65 @@ class AddMaintenanceScreenViewModel @Inject constructor(
 
         val name = if (state.jobName == CUSTOM_JOB) state.customName.trim() else state.jobName
         val lastDoneMiles = state.lastDoneMiles.toIntOrNull()
+        val cost = state.cost.toDoubleOrNull()
 
         val error = when {
             name.isBlank() -> "Pick a job (or type a custom name)."
             state.intervalMiles == null && state.intervalMonths == null ->
                 "Pick how often: miles, months, or both."
             lastDoneMiles == null || lastDoneMiles < 0 -> "Enter the miles when it was last serviced"
+            state.cost.isNotBlank() && cost == null -> "Cost must be a number, like 20.00"
             else -> null
         }
-        if(error != null) {
-            _uiState.update {it.copy(errorMessage = error) }
+        if (error != null) {
+            _uiState.update { it.copy(errorMessage = error) }
             return
         }
+        val miles = lastDoneMiles!!
 
         viewModelScope.launch {
-            maintenanceRepository.insertItem(
-                MaintenanceItem(
-                    vehicleId = vehicleId,
-                    name = name,
-                    intervalMiles = state.intervalMiles,
-                    intervalMonths = state.intervalMonths,
-                    lastDoneMiles = lastDoneMiles!!,
-                    lastDoneDate = state.lastDoneDate
+            val existing = findExisting(name)
+
+            if (existing != null) {
+                serviceRecordRepository.insertRecord(
+                    ServiceRecord(itemId = existing.id, miles = miles, date = state.lastDoneDate, cost = cost)
                 )
-            )
+                val isNewest = miles >= existing.lastDoneMiles
+                maintenanceRepository.updateItem(
+                    existing.copy(
+                        intervalMiles = state.intervalMiles,
+                        intervalMonths = state.intervalMonths,
+                        lastDoneMiles = if (isNewest) miles else existing.lastDoneMiles,
+                        lastDoneDate = if (isNewest) state.lastDoneDate else existing.lastDoneDate
+                    )
+                )
+            } else {
+                val newItemId = maintenanceRepository.insertItem(
+                    MaintenanceItem(
+                        vehicleId = vehicleId,
+                        name = name,
+                        intervalMiles = state.intervalMiles,
+                        intervalMonths = state.intervalMonths,
+                        lastDoneMiles = miles,
+                        lastDoneDate = state.lastDoneDate
+                    )
+                ).toInt()
+                serviceRecordRepository.insertRecord(
+                    ServiceRecord(
+                        itemId = newItemId,
+                        miles = miles,
+                        date = state.lastDoneDate,
+                        cost = cost
+                    )
+                )
+            }
+
+            val vehicle = vehicleRepository.getVehicleById(vehicleId)
+            if (vehicle != null && miles > vehicle.odometer) {
+                vehicleRepository.updateVehicle(
+                    vehicle.copy(odometer = miles, odometerDate = state.lastDoneDate)
+                )
+            }
             onSaved()
         }
     }
