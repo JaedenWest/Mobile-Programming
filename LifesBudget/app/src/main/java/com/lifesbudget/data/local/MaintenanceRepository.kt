@@ -9,6 +9,10 @@ import javax.inject.Inject
 class MaintenanceRepository @Inject constructor(
     private val maintenanceDao: MaintenanceDao
 ){
+
+    fun getItemsForUser(userId: String): Flow<List<MaintenanceItem>> {
+        return maintenanceDao.getItemsForUser(userId)
+    }
     fun getItemsForVehicle(vehicleId: Int): Flow<List<MaintenanceItem>> {
         return maintenanceDao.getItemsForVehicle(vehicleId)
     }

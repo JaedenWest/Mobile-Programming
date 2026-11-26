@@ -16,6 +16,14 @@ interface MaintenanceDao {
     //every vehicle that belongs to the user, newest year first
     //Flow is the list updates whenever vehicle is edited or added
 
+
+    @Query(
+        "SELECT maintenance_items.* FROM maintenance_items " +
+        "JOIN vehicles ON maintenance_items.vehicleId = vehicles.id " +
+        "WHERE vehicles.userId = :userId"
+    )
+    fun getItemsForUser(userId: String): Flow<List<MaintenanceItem>>
+
     @Query("SELECT * FROM maintenance_items WHERE vehicleId = :vehicleId ORDER BY name")
     fun getItemsForVehicle(vehicleId: Int): Flow<List<MaintenanceItem>>
 

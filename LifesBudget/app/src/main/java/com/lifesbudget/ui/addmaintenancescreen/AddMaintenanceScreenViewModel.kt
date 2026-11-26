@@ -8,6 +8,7 @@ import com.lifesbudget.data.local.VehicleRepository
 import com.lifesbudget.domain.BodyType
 import com.lifesbudget.domain.MaintenanceItem
 import com.lifesbudget.domain.MaintenanceSchedule
+import com.lifesbudget.domain.MaintenanceStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -54,7 +55,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
                     it.copy(
                         vehicleName = "${vehicle.year} ${vehicle.make} ${vehicle.model}",
                         bodyType = BodyType.fromName(vehicle.bodyType),
-                        lastDoneMiles = vehicle.odometer.toString()
+                        lastDoneMiles = MaintenanceStatus.estimatedMiles(vehicle).toString()
                     )
                 }
             }
