@@ -26,6 +26,7 @@ data class MaintenanceItem(
     //set interval to null if the job is not tracked by time like brake pads
     val intervalMonths: Int?,
     val lastDoneMiles: Int,
-    val lastDoneDate: Long
+    val lastDoneDate: Long,
+    val lastNotifiedStatus: String? = null
 
 )

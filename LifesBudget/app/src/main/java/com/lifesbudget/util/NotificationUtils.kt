@@ -87,4 +87,51 @@ object NotificationUtils {
             e.printStackTrace()
         }
     }
+    @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
+    fun showListNotification(
+        context: Context,
+        notificationId: Int,
+        title: String,
+        lines: List<String>,
+        targetActivity: Class<*>,
+        color: Int,
+        @DrawableRes smallIconRes: Int = context.applicationInfo.icon
+    ) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        val intent = Intent(context, targetActivity).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val style = NotificationCompat.InboxStyle()
+        lines.forEach { style.addLine(it) }
+
+        val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(smallIconRes)
+            .setContentTitle(title)
+            .setContentText(lines.first())
+            .setStyle(style)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setContentIntent(pendingIntent)
+            .setAutoCancel(true)
+            .setStyle(style)
+            .setColor(color)
+
+        try {
+            NotificationManagerCompat.from(context).notify(notificationId, builder.build())
+        } catch (e: SecurityException) {
+            e.printStackTrace()
+        }
+    }
 }
