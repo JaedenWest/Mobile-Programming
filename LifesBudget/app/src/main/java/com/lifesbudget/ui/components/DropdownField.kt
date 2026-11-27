@@ -28,15 +28,15 @@ fun DropdownField(
     onSelected: (String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true
-){
+) {
     //is list open right now
     var expanded by remember { mutableStateOf(false) }
 
     ExposedDropdownMenuBox(
         expanded = expanded,
-        onExpandedChange = { if(enabled) expanded = it },
+        onExpandedChange = { if (enabled) expanded = it },
         modifier = modifier
-    ){
+    ) {
         //what the user sees
         OutlinedTextField(
             value = selected,
@@ -54,7 +54,7 @@ fun DropdownField(
         //the list drops down under the bo
         ExposedDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false}
+            onDismissRequest = { expanded = false }
         ) {
             options.forEach { option ->
                 DropdownMenuItem(

@@ -1,7 +1,6 @@
 package com.lifesbudget.data.local
 
 import android.util.Log
-import com.lifesbudget.domain.MaintenanceItem
 import com.lifesbudget.domain.ServiceRecord
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -14,7 +13,10 @@ class ServiceRecordRepository @Inject constructor(
     }
 
     suspend fun insertRecord(serviceRecord: ServiceRecord): Long {
-        Log.d("ServiceRecordRepository", "Record Inserted: item ${serviceRecord.itemId} at ${serviceRecord.miles} mi")
+        Log.d(
+            "ServiceRecordRepository",
+            "Record Inserted: item ${serviceRecord.itemId} at ${serviceRecord.miles} mi"
+        )
         return serviceRecordDao.insertRecord(serviceRecord)
     }
 
@@ -22,7 +24,7 @@ class ServiceRecordRepository @Inject constructor(
         serviceRecordDao.updateRecord(serviceRecord)
     }
 
-    suspend fun deleteRecord(serviceRecord: ServiceRecord){
+    suspend fun deleteRecord(serviceRecord: ServiceRecord) {
         serviceRecordDao.deleteRecord(serviceRecord)
     }
 

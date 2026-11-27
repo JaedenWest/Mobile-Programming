@@ -87,6 +87,7 @@ object NotificationUtils {
             e.printStackTrace()
         }
     }
+
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
     fun showListNotification(
         context: Context,

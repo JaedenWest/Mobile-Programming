@@ -126,18 +126,42 @@ fun TireScreen(
                     Spacer(modifier = Modifier.height(8.dp))
 
                     if (isMotorcycle) {
-                        TireBox(tiresByName[MaintenanceSchedule.TIRE_FRONT], uiState.selectedIds, onTireClick)
+                        TireBox(
+                            tiresByName[MaintenanceSchedule.TIRE_FRONT],
+                            uiState.selectedIds,
+                            onTireClick
+                        )
                         Spacer(modifier = Modifier.height(48.dp))
-                        TireBox(tiresByName[MaintenanceSchedule.TIRE_REAR], uiState.selectedIds, onTireClick)
+                        TireBox(
+                            tiresByName[MaintenanceSchedule.TIRE_REAR],
+                            uiState.selectedIds,
+                            onTireClick
+                        )
                     } else {
                         Row(horizontalArrangement = Arrangement.spacedBy(80.dp)) {
-                            TireBox(tiresByName[MaintenanceSchedule.TIRE_FRONT_LEFT], uiState.selectedIds, onTireClick)
-                            TireBox(tiresByName[MaintenanceSchedule.TIRE_FRONT_RIGHT], uiState.selectedIds, onTireClick)
+                            TireBox(
+                                tiresByName[MaintenanceSchedule.TIRE_FRONT_LEFT],
+                                uiState.selectedIds,
+                                onTireClick
+                            )
+                            TireBox(
+                                tiresByName[MaintenanceSchedule.TIRE_FRONT_RIGHT],
+                                uiState.selectedIds,
+                                onTireClick
+                            )
                         }
                         Spacer(modifier = Modifier.height(64.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(80.dp)) {
-                            TireBox(tiresByName[MaintenanceSchedule.TIRE_REAR_LEFT], uiState.selectedIds, onTireClick)
-                            TireBox(tiresByName[MaintenanceSchedule.TIRE_REAR_RIGHT], uiState.selectedIds, onTireClick)
+                            TireBox(
+                                tiresByName[MaintenanceSchedule.TIRE_REAR_LEFT],
+                                uiState.selectedIds,
+                                onTireClick
+                            )
+                            TireBox(
+                                tiresByName[MaintenanceSchedule.TIRE_REAR_RIGHT],
+                                uiState.selectedIds,
+                                onTireClick
+                            )
                         }
                     }
 

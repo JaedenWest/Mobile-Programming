@@ -30,7 +30,7 @@ class VehicleInfoRepository @Inject constructor(
                 val response = nhtsaApi.getModelsForMakeYearAndType(make, year, nhtsaType)
                 response.results
                     .filter { it.makeName.equals(make, ignoreCase = true) }
-                    .forEach { models.add(toCatalogModel(make,it.modelName.trim(), bodyType)) }
+                    .forEach { models.add(toCatalogModel(make, it.modelName.trim(), bodyType)) }
             }
 
             val cleaned = models
@@ -46,7 +46,11 @@ class VehicleInfoRepository @Inject constructor(
         }
     }
 
-    private fun toCatalogModel(make: String, nhtsaName: String, nhtsaGuess: BodyType): CatalogModel {
+    private fun toCatalogModel(
+        make: String,
+        nhtsaName: String,
+        nhtsaGuess: BodyType
+    ): CatalogModel {
         //this looks for the model in my handmade list for some generic specifics for body type
         val known = VehicleCatalog.modelsFor(make)
             .find { it.name.equals(nhtsaName, ignoreCase = true) }

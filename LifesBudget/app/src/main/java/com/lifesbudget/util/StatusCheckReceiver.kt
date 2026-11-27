@@ -20,9 +20,12 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class StatusCheckReceiver : BroadcastReceiver() {
 
-    @Inject lateinit var authRepository: AuthRepository
-    @Inject lateinit var vehicleRepository: VehicleRepository
-    @Inject lateinit var maintenanceRepository: MaintenanceRepository
+    @Inject
+    lateinit var authRepository: AuthRepository
+    @Inject
+    lateinit var vehicleRepository: VehicleRepository
+    @Inject
+    lateinit var maintenanceRepository: MaintenanceRepository
 
     override fun onReceive(context: Context, intent: Intent) {
         val pendingResult = goAsync()
@@ -71,7 +74,8 @@ class StatusCheckReceiver : BroadcastReceiver() {
 
         if (alerts.isEmpty()) return
 
-        val title = if (alerts.size == 1) "1 job needs attention" else "${alerts.size} jobs need attention"
+        val title =
+            if (alerts.size == 1) "1 job needs attention" else "${alerts.size} jobs need attention"
         NotificationUtils.showListNotification(
             context,
             STATUS_NOTIFICATION_ID,

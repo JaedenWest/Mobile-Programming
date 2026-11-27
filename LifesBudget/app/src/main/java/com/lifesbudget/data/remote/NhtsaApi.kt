@@ -18,7 +18,7 @@ interface NhtsaApi {
         @Query("format") format: String = "json"
     ): NhtsaResponse
 
-    companion object{
+    companion object {
         const val BASE_URL = "https://vpic.nhtsa.dot.gov/api/"
     }
 }

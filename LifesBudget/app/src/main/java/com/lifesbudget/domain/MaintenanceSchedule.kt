@@ -9,13 +9,14 @@ data class MaintenanceDefault(
     val intervalMonths: Int?
 )
 
-object MaintenanceSchedule{
+object MaintenanceSchedule {
     const val TIRE_FRONT_LEFT = "Tire (front left)"
     const val TIRE_FRONT_RIGHT = "Tire (front right)"
     const val TIRE_REAR_LEFT = "Tire (rear left)"
     const val TIRE_REAR_RIGHT = "Tire (rear right)"
     const val TIRE_FRONT = "Tire (front)"
     const val TIRE_REAR = "Tire (rear)"
+
     //sedans, coupes and SUVs
     private val carJobs = listOf(
         MaintenanceDefault("Oil change", 5000, 6),

@@ -4,18 +4,18 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.auth.AuthRepository
 import com.lifesbudget.data.local.MaintenanceRepository
+import com.lifesbudget.data.local.VehicleRepository
 import com.lifesbudget.domain.MaintenanceStatus
 import com.lifesbudget.domain.VehicleWithStatus
-import com.lifesbudget.data.local.VehicleRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.flow.combine
 import javax.inject.Inject
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -34,21 +34,20 @@ class HomeScreenViewModel @Inject constructor(
         .flatMapLatest { userId ->
             if (userId == null) {
                 flowOf(emptyList())
-            }
-            else{
+            } else {
                 combine(
                     vehicleRepository.getVehiclesByUser(userId),
                     maintenanceRepository.getItemsForUser(userId)
-                ) { vehicles, jobs  ->
+                ) { vehicles, jobs ->
                     vehicles.map { vehicle ->
                         val currentMiles = MaintenanceStatus.estimatedMiles(vehicle)
                         val mostUrgent = jobs
                             .filter { it.vehicleId == vehicle.id }
                             .map { MaintenanceStatus.statusFor(it, currentMiles) }
                             .minByOrNull { it.fractionLeft }
-                        VehicleWithStatus (vehicle, mostUrgent)
+                        VehicleWithStatus(vehicle, mostUrgent)
                     }
-                        .sortedBy { it.mostUrgent?. fractionLeft ?: Double.MAX_VALUE }
+                        .sortedBy { it.mostUrgent?.fractionLeft ?: Double.MAX_VALUE }
                 }
             }
         }

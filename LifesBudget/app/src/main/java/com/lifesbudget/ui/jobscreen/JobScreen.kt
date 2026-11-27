@@ -3,6 +3,7 @@ package com.lifesbudget.ui.jobscreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,7 +43,7 @@ import com.lifesbudget.ui.vehiclescreen.MaintenanceItemCard
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import androidx.compose.foundation.layout.Row
+
 @Composable
 fun JobScreenRoot(
     viewModel: JobScreenViewModel = hiltViewModel(),
@@ -191,52 +192,52 @@ fun JobScreen(
             }
         )
     }
-        if (uiState.editForm.record != null) {
-            AlertDialog(
-                onDismissRequest = onDismissEdit,
-                title = { Text("Edit history") },
-                text = {
-                    Column {
-                        OutlinedTextField(
-                            value = uiState.editForm.miles,
-                            onValueChange = onEditMilesChange,
-                            label = { Text("Miles when it was done") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                            modifier = Modifier.fillMaxWidth()
+    if (uiState.editForm.record != null) {
+        AlertDialog(
+            onDismissRequest = onDismissEdit,
+            title = { Text("Edit history") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = uiState.editForm.miles,
+                        onValueChange = onEditMilesChange,
+                        label = { Text("Miles when it was done") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    OutlinedTextField(
+                        value = uiState.editForm.cost,
+                        onValueChange = onEditCostChange,
+                        label = { Text("Cost (optional)") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    if (uiState.editForm.errorMessage != null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = uiState.editForm.errorMessage,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
                         )
-                        Spacer(modifier = Modifier.height(12.dp))
-                        OutlinedTextField(
-                            value = uiState.editForm.cost,
-                            onValueChange = onEditCostChange,
-                            label = { Text("Cost (optional)") },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        if (uiState.editForm.errorMessage != null) {
-                            Spacer(modifier = Modifier.height(8.dp))
-                            Text(
-                                text = uiState.editForm.errorMessage,
-                                color = MaterialTheme.colorScheme.error,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = onSaveEdit) { Text("Save") }
-                },
-                dismissButton = {
-                    Row {
-                        TextButton(onClick = onDeleteRecord) {
-                            Text("Delete", color = MaterialTheme.colorScheme.error)
-                        }
-                        TextButton(onClick = onDismissEdit) { Text("Cancel") }
                     }
                 }
-            )
-        }
+            },
+            confirmButton = {
+                TextButton(onClick = onSaveEdit) { Text("Save") }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = onDeleteRecord) {
+                        Text("Delete", color = MaterialTheme.colorScheme.error)
+                    }
+                    TextButton(onClick = onDismissEdit) { Text("Cancel") }
+                }
+            }
+        )
+    }
 
     if (showDeleteConfirm) {
         AlertDialog(
@@ -254,22 +255,22 @@ fun JobScreen(
             }
         )
     }
-    }
+}
 
-    //one row of history; tap it to edit
-    @Composable
-    fun RecordRow(record: ServiceRecord, onClick: () -> Unit = {}) {
-        val costText = if (record.cost != null) " · $%.2f".format(record.cost) else ""
+//one row of history; tap it to edit
+@Composable
+fun RecordRow(record: ServiceRecord, onClick: () -> Unit = {}) {
+    val costText = if (record.cost != null) " · $%.2f".format(record.cost) else ""
 
-        Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-            Text(
-                text = "${formatDate(record.date)} · %,d mi$costText".format(record.miles),
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium,
-                modifier = Modifier.padding(16.dp)
-            )
-        }
+    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = "${formatDate(record.date)} · %,d mi$costText".format(record.miles),
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Medium,
+            modifier = Modifier.padding(16.dp)
+        )
     }
+}
 
 //1794390000000 -> "Nov 22, 2026"
 private fun formatDate(millis: Long): String {

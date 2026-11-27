@@ -1,27 +1,27 @@
 package com.lifesbudget
 
+import android.content.Context
+import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
 import com.lifesbudget.data.auth.AuthRepository
 import com.lifesbudget.data.auth.AuthRepositoryImpl
 import com.lifesbudget.data.local.LifesBudgetDatabase
-import dagger.Module
-import dagger.Provides
-import dagger.hilt.InstallIn
-import dagger.hilt.components.SingletonComponent
-import javax.inject.Singleton
-import android.content.Context
-import androidx.room.Room
 import com.lifesbudget.data.local.MaintenanceDao
-import com.lifesbudget.data.local.VehicleDao
-import com.lifesbudget.data.local.VehicleRepository
 import com.lifesbudget.data.local.MaintenanceRepository
 import com.lifesbudget.data.local.ServiceRecordDao
 import com.lifesbudget.data.local.ServiceRecordRepository
-import dagger.hilt.android.qualifiers.ApplicationContext
+import com.lifesbudget.data.local.VehicleDao
+import com.lifesbudget.data.local.VehicleRepository
 import com.lifesbudget.data.remote.NhtsaApi
 import com.lifesbudget.data.remote.VehicleInfoRepository
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import javax.inject.Singleton
 
 
 @Module

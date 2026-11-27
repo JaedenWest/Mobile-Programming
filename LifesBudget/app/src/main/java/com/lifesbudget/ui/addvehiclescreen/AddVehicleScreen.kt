@@ -135,7 +135,10 @@ fun AddVehicleScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
-            Text("Body type (picked for you, tap to change)", style = MaterialTheme.typography.titleSmall)
+            Text(
+                "Body type (picked for you, tap to change)",
+                style = MaterialTheme.typography.titleSmall
+            )
             Spacer(modifier = Modifier.height(4.dp))
 
             // a row of chips, one per BodyType; the selected one is highlighted
@@ -173,6 +176,14 @@ fun AddVehicleScreen(
                 modifier = Modifier.fillMaxWidth()
             )
             Spacer(modifier = Modifier.height(24.dp))
+            if (uiState.errorMessage != null) {
+                Text(
+                    text = uiState.errorMessage,
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+            }
             Button(
                 onClick = onSave,
                 modifier = Modifier.fillMaxWidth()
@@ -188,7 +199,12 @@ fun AddVehicleScreen(
 fun AddVehicleScreenPreview() {
     MaterialTheme {
         AddVehicleScreen(
-            uiState = AddVehicleUiState(year = "2018", make = "Toyota", model = "Camry", odometer = "45210"),
+            uiState = AddVehicleUiState(
+                year = "2018",
+                make = "Toyota",
+                model = "Camry",
+                odometer = "45210"
+            ),
             onYearChange = {}, onMakeChange = {}, onModelChange = {},
             onBodyTypeChange = {}, onOdometerChange = {}, onMilesPerMonthChange = {},
             onSave = {}, onNavigateBack = {}

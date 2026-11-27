@@ -1,27 +1,27 @@
 package com.lifesbudget.ui.vehiclescreen
 
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.local.MaintenanceRepository
 import com.lifesbudget.data.local.VehicleRepository
-import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.domain.ItemStatus
 import com.lifesbudget.domain.MaintenanceStatus
+import com.lifesbudget.domain.Vehicle
+import com.lifesbudget.util.CheckInAlarm
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 import kotlin.math.roundToInt
-import kotlinx.coroutines.flow.update
-import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
-import com.lifesbudget.util.CheckInAlarm
 
 
 data class CheckInForm(
@@ -58,7 +58,7 @@ class VehicleScreenViewModel @Inject constructor(
 
 
     fun deleteVehicle(onDeleted: () -> Unit) {
-        viewModelScope.launch{
+        viewModelScope.launch {
             val vehicle = vehicle.value ?: return@launch
             CheckInAlarm.cancel(context, vehicle.id)
             vehicleRepository.deleteVehicle(vehicle)
@@ -96,7 +96,8 @@ class VehicleScreenViewModel @Inject constructor(
             it.copy(
                 miles = value,
                 actualPerMonth = actual,
-                milesPerMonth = actual?.toFloat()?.coerceIn(0f, MAX_MILES_PER_MONTH) ?: it.milesPerMonth,
+                milesPerMonth = actual?.toFloat()?.coerceIn(0f, MAX_MILES_PER_MONTH)
+                    ?: it.milesPerMonth,
                 errorMessage = null
             )
         }
@@ -135,12 +136,13 @@ class VehicleScreenViewModel @Inject constructor(
         }
     }
 
-    //miles driven since the last reading
+    //miles driven per month since the last reading
     private fun actualMilesPerMonth(vehicle: Vehicle, miles: Int): Int? {
         val days = MaintenanceStatus.daysSince(vehicle.odometerDate)
         if (days < 1 || miles < vehicle.odometer) return null
         return ((miles - vehicle.odometer) * 30.4 / days).roundToInt()
     }
+
     //a Flow so the list updates by itself after a job is saved
     val items: StateFlow<List<ItemStatus>> = combine(
         vehicle,
@@ -157,7 +159,7 @@ class VehicleScreenViewModel @Inject constructor(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = emptyList()
-        )
+    )
 }
 
 const val MAX_MILES_PER_MONTH = 10000f

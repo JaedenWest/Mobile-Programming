@@ -5,7 +5,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
-enum class Status {OVERDUE, DUE_SOON, GOOD }
+enum class Status { OVERDUE, DUE_SOON, GOOD }
 
 data class ItemStatus(
     val item: MaintenanceItem,
@@ -45,7 +45,11 @@ object MaintenanceStatus {
     }
 
     //works out one job's status ("whichever comes first": miles or time)
-    fun statusFor(item: MaintenanceItem, currentMiles: Int, today: LocalDate = LocalDate.now()): ItemStatus {
+    fun statusFor(
+        item: MaintenanceItem,
+        currentMiles: Int,
+        today: LocalDate = LocalDate.now()
+    ): ItemStatus {
 
         //next due at (last done + interval); left = that minus the car's miles now
         val milesLeft = item.intervalMiles?.let { interval ->

@@ -25,7 +25,11 @@ object CheckInAlarm {
         alarmManager.cancel(pendingIntent(context, vehicleId, ""))
     }
 
-    private fun pendingIntent(context: Context, vehicleId: Int, vehicleName: String): PendingIntent {
+    private fun pendingIntent(
+        context: Context,
+        vehicleId: Int,
+        vehicleName: String
+    ): PendingIntent {
         val intent = Intent(context, CheckInReceiver::class.java).apply {
             putExtra("vehicleId", vehicleId)
             putExtra("vehicleName", vehicleName)

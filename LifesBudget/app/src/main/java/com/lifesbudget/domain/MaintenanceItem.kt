@@ -1,20 +1,21 @@
 package com.lifesbudget.domain
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.ForeignKey
 import androidx.room.Index
+import androidx.room.PrimaryKey
 
 //links each item to a vehicle, a way to find each specific vehicles data
-@Entity(tableName = "maintenance_items", foreignKeys = [
-    ForeignKey(
-        entity = Vehicle::class,
-        parentColumns = ["id"],
-        childColumns = ["vehicleId"],
-        onDelete = ForeignKey.CASCADE
-    )
-],
-    //this speeds up finding all the items for the vehicle
+@Entity(
+    tableName = "maintenance_items", foreignKeys = [
+        ForeignKey(
+            entity = Vehicle::class,
+            parentColumns = ["id"],
+            childColumns = ["vehicleId"],
+            onDelete = ForeignKey.CASCADE
+        )
+    ],
+    //this speeds up finding one job's history
     indices = [Index("vehicleId")]
 )
 data class MaintenanceItem(

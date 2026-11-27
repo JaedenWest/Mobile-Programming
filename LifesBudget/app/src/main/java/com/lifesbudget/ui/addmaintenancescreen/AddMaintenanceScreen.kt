@@ -62,7 +62,7 @@ fun AddMaintenanceScreenRoot(
         onLastDoneMilesChange = viewModel::onLastDoneMilesChanged,
         onLastDoneDateChange = viewModel::onLastDoneDateChanged,
         // after saving, go back to the previous screen
-        onSave = { viewModel.saveMaintenance( onSaved = onNavigateBack) },
+        onSave = { viewModel.saveMaintenance(onSaved = onNavigateBack) },
         onNavigateBack = onNavigateBack
     )
 }
@@ -81,7 +81,7 @@ fun AddMaintenanceScreen(
     onSave: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
-    //is the calendar open? only this screen cares, so it's remembered here (like DropdownField's "expanded")
+    //whether the calendar pop-up is open
     var showDatePicker by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -192,11 +192,11 @@ fun AddMaintenanceScreen(
             OutlinedTextField(
                 value = uiState.cost,
                 onValueChange = onCostChange,
-                label = {Text("Cost (optional)") },
+                label = { Text("Cost (optional)") },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 modifier = Modifier.fillMaxWidth()
-                )
+            )
             if (uiState.errorMessage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
@@ -237,38 +237,44 @@ fun AddMaintenanceScreen(
     }
 }
 
-    private fun localToPickerMillis(millis: Long): Long {
-        val day = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
-        return day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-    }
+private fun localToPickerMillis(millis: Long): Long {
+    val day = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault()).toLocalDate()
+    return day.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+}
 
-    private fun pickerToLocalMillis(millis: Long): Long {
-        val day = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
-        return day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-    }
+private fun pickerToLocalMillis(millis: Long): Long {
+    val day = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+    return day.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+}
 
-    //1794390000000 -> "Nov 22, 2026"
-    private fun formatDate(millis: Long): String {
-        return Instant.ofEpochMilli(millis)
-            .atZone(ZoneId.systemDefault())
-            .format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-    }
+//1794390000000 -> "Nov 22, 2026"
+private fun formatDate(millis: Long): String {
+    return Instant.ofEpochMilli(millis)
+        .atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
+}
 
-    @Preview(showBackground = true)
-    @Composable
-    fun AddMaintenanceScreenPreview() {
-        MaterialTheme {
-            AddMaintenanceScreen(
-                uiState = AddMaintenanceUiState(
-                    vehicleName = "2018 Toyota Camry",
-                    jobName = "Oil change",
-                    intervalMiles = 5000,
-                    intervalMonths = 6,
-                    lastDoneMiles = "45210"
-                ),
-                onCostChange = {}, onJobNameChange = {}, onCustomNameChange = {}, onIntervalMilesChange = {},
-                onIntervalMonthsChange = {}, onLastDoneMilesChange = {}, onLastDoneDateChange = {},
-                onSave = {}, onNavigateBack = {}
-            )
-        }
+@Preview(showBackground = true)
+@Composable
+fun AddMaintenanceScreenPreview() {
+    MaterialTheme {
+        AddMaintenanceScreen(
+            uiState = AddMaintenanceUiState(
+                vehicleName = "2018 Toyota Camry",
+                jobName = "Oil change",
+                intervalMiles = 5000,
+                intervalMonths = 6,
+                lastDoneMiles = "45210"
+            ),
+            onCostChange = {},
+            onJobNameChange = {},
+            onCustomNameChange = {},
+            onIntervalMilesChange = {},
+            onIntervalMonthsChange = {},
+            onLastDoneMilesChange = {},
+            onLastDoneDateChange = {},
+            onSave = {},
+            onNavigateBack = {}
+        )
     }
+}

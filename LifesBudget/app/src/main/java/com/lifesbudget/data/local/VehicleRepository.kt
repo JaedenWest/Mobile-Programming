@@ -23,8 +23,10 @@ class VehicleRepository @Inject constructor(
     }
 
     suspend fun insertVehicle(vehicle: Vehicle): Long {
-        Log.d("VehicleRepository", "Vehicle Inserted: " +
-                "${vehicle.year} ${vehicle.make} ${vehicle.model} ")
+        Log.d(
+            "VehicleRepository", "Vehicle Inserted: " +
+                    "${vehicle.year} ${vehicle.make} ${vehicle.model} "
+        )
         return vehicleDao.insertVehicle(vehicle)
     }
 

@@ -14,11 +14,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import kotlinx.coroutines.flow.first
 
 
 data class MarkDoneForm(
@@ -76,7 +76,6 @@ class JobScreenViewModel @Inject constructor(
     )
 
 
-
     //open it, with the miles prefilled to the car's estimate
     fun onMarkDoneClicked() {
         viewModelScope.launch {
@@ -113,7 +112,7 @@ class JobScreenViewModel @Inject constructor(
         if (form.cost.isNotBlank() && cost == null) {
             _form.update { it.copy(errorMessage = "Cost must be a number, like 45.99") }
             return
-            }
+        }
 
         viewModelScope.launch {
             val now = System.currentTimeMillis()
@@ -149,23 +148,25 @@ class JobScreenViewModel @Inject constructor(
             onDeleted()
         }
     }
-        fun deleteRecord() {
-            val record = _editForm.value.record ?: return
-            viewModelScope.launch {
-                serviceRecordRepository.deleteRecord(record)
-                resyncJob()
-                _editForm.value = EditRecordForm()
-            }
-        }
 
-        private suspend fun resyncJob() {
-            val item = maintenanceRepository.getItemById(itemId) ?: return
-            val records = serviceRecordRepository.getRecordsForItem(itemId).first()
-            val newest = records.maxByOrNull { it.miles } ?: return
-            maintenanceRepository.updateItem(
-                item.copy(lastDoneMiles = newest.miles, lastDoneDate = newest.date)
-            )
+    fun deleteRecord() {
+        val record = _editForm.value.record ?: return
+        viewModelScope.launch {
+            serviceRecordRepository.deleteRecord(record)
+            resyncJob()
+            _editForm.value = EditRecordForm()
         }
+    }
+
+    private suspend fun resyncJob() {
+        val item = maintenanceRepository.getItemById(itemId) ?: return
+        val records = serviceRecordRepository.getRecordsForItem(itemId).first()
+        val newest = records.maxByOrNull { it.miles } ?: return
+        maintenanceRepository.updateItem(
+            item.copy(lastDoneMiles = newest.miles, lastDoneDate = newest.date)
+        )
+    }
+
     fun onRecordClicked(record: ServiceRecord) {
         _editForm.value = EditRecordForm(
             record = record,

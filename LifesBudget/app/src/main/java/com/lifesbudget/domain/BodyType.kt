@@ -16,7 +16,7 @@ enum class BodyType(val label: String, val icon: ImageVector) {
     SEDAN("Sedan", Icons.Filled.DirectionsCar),
     COUPE("Coupe", Icons.Filled.DirectionsCar),
     SUV("SUV", Icons.Filled.DirectionsCarFilled),
-    TRUCK("Truck", Icons.Filled. LocalShipping),
+    TRUCK("Truck", Icons.Filled.LocalShipping),
     VAN("Van", Icons.Filled.AirportShuttle),
     MotorCycle("Motorcycle", Icons.Filled.TwoWheeler);
 

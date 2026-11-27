@@ -1,5 +1,6 @@
 package com.lifesbudget.ui.addvehiclescreen
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.auth.AuthRepository
@@ -12,7 +13,9 @@ import com.lifesbudget.domain.MaintenanceItem
 import com.lifesbudget.domain.MaintenanceSchedule
 import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.domain.VehicleCatalog
+import com.lifesbudget.util.CheckInAlarm
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,9 +23,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-import android.content.Context
-import dagger.hilt.android.qualifiers.ApplicationContext
-import com.lifesbudget.util.CheckInAlarm
 
 data class AddVehicleUiState(
     val year: String = "",
@@ -98,8 +98,12 @@ class AddVehicleScreenViewModel @Inject constructor(
             }
         }
     }
+
     fun onModelChanged(value: String) {
-        _uiState.update { it.copy(model = value, errorMessage = null) }
+        val picked = _uiState.value.modelOptions.find { it.name == value }
+        _uiState.update {
+            it.copy(model = value, bodyType = picked?.bodyType ?: it.bodyType, errorMessage = null)
+        }
     }
 
     fun onBodyTypeChanged(value: BodyType) {
@@ -170,7 +174,11 @@ class AddVehicleScreenViewModel @Inject constructor(
                 )
             }
             maintenanceRepository.insertItems(defaultJobs)
-            CheckInAlarm.schedule(context, newVehicleId, "${state.make.trim()} ${state.model.trim()}")
+            CheckInAlarm.schedule(
+                context,
+                newVehicleId,
+                "${state.make.trim()} ${state.model.trim()}"
+            )
 
             onSaved()
         }

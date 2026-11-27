@@ -28,7 +28,4 @@ object StatusAlarm {
         )
 
     }
-    fun checkNow(context: Context) {
-        context.sendBroadcast(Intent(context, StatusCheckReceiver::class.java))
-    }
 }

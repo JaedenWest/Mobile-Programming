@@ -66,7 +66,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
                         vehicleName = "${vehicle.year} ${vehicle.make} ${vehicle.model}",
                         bodyType = BodyType.fromName(vehicle.bodyType),
                         lastDoneMiles = MaintenanceStatus.estimatedMiles(vehicle).toString()
-                        )
+                    )
                 }
             }
 
@@ -77,7 +77,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
     }
 
     private fun findExisting(name: String): MaintenanceItem? {
-        return _uiState.value.existingJobs.find { it.name.equals(name.trim(), ignoreCase = true)}
+        return _uiState.value.existingJobs.find { it.name.equals(name.trim(), ignoreCase = true) }
     }
 
     private fun estimatedMilesText(date: Long): String? {
@@ -85,6 +85,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
             MaintenanceStatus.estimatedMiles(it, now = date).coerceAtLeast(0).toString()
         }
     }
+
     fun onJobNameChanged(value: String) {
         //this is the maintenance job that we will be adjusting info for
         val existing = findExisting(value)
@@ -110,7 +111,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
         }
     }
 
-    fun onCostChanged(value:String) {
+    fun onCostChanged(value: String) {
         _uiState.update { it.copy(cost = value, errorMessage = null) }
     }
 
@@ -146,7 +147,13 @@ class AddMaintenanceScreenViewModel @Inject constructor(
         val estimate = vehicle?.let {
             MaintenanceStatus.estimatedMiles(it, now = value).coerceAtLeast(0)
         }
-        _uiState.update { it.copy(lastDoneDate = value, lastDoneMiles = estimate?.toString() ?: it.lastDoneMiles, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                lastDoneDate = value,
+                lastDoneMiles = estimate?.toString() ?: it.lastDoneMiles,
+                errorMessage = null
+            )
+        }
     }
 
     fun saveMaintenance(onSaved: () -> Unit) {
@@ -160,6 +167,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
             name.isBlank() -> "Pick a job (or type a custom name)."
             state.intervalMiles == null && state.intervalMonths == null ->
                 "Pick how often: miles, months, or both."
+
             lastDoneMiles == null || lastDoneMiles < 0 -> "Enter the miles when it was last serviced"
             state.cost.isNotBlank() && cost == null -> "Cost must be a number, like 20.00"
             else -> null
@@ -175,7 +183,12 @@ class AddMaintenanceScreenViewModel @Inject constructor(
 
             if (existing != null) {
                 serviceRecordRepository.insertRecord(
-                    ServiceRecord(itemId = existing.id, miles = miles, date = state.lastDoneDate, cost = cost)
+                    ServiceRecord(
+                        itemId = existing.id,
+                        miles = miles,
+                        date = state.lastDoneDate,
+                        cost = cost
+                    )
                 )
                 val isNewest = miles >= existing.lastDoneMiles
                 maintenanceRepository.updateItem(
@@ -217,6 +230,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
         }
     }
 }
+
 fun milesLabel(miles: Int?): String = if (miles == null) "None" else "%,d mi".format(miles)
 fun monthsLabel(months: Int?): String = when (months) {
     null -> "None"

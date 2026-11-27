@@ -1,15 +1,21 @@
 package com.lifesbudget
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
-import android.util.Log
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
@@ -23,24 +29,15 @@ import com.lifesbudget.ui.authscreen.AuthScreenRoot
 import com.lifesbudget.ui.homescreen.HomeScreenRoot
 import com.lifesbudget.ui.jobscreen.JobScreenRoot
 import com.lifesbudget.ui.theme.LifesBudgetTheme
+import com.lifesbudget.ui.tirescreen.TireScreenRoot
 import com.lifesbudget.ui.vehiclescreen.VehicleScreenRoot
 import dagger.hilt.android.AndroidEntryPoint
-import android.Manifest
-import android.content.pm.PackageManager
-import android.os.Build
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.ContextCompat
-import com.lifesbudget.ui.tirescreen.TireScreenRoot
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d("MainActivity", "OnCreate")
-
         setContent {
             LifesBudgetTheme {
                 Surface(modifier = Modifier.fillMaxSize()) {
@@ -104,7 +101,7 @@ fun LifesBudgetNavigation(
         composable("home") {
             HomeScreenRoot(
                 onAddVehicleClick = { navController.navigate("add_vehicle") },
-                onVehicleClick = {vehicleId -> navController.navigate("vehicle/$vehicleId")}
+                onVehicleClick = { vehicleId -> navController.navigate("vehicle/$vehicleId") }
             )
         }
 
@@ -120,8 +117,8 @@ fun LifesBudgetNavigation(
             arguments = listOf(navArgument("vehicleId") { type = NavType.IntType })
         ) {
             VehicleScreenRoot(
-                onAddMaintenanceClick = { vehicleId -> navController.navigate("add_maintenance/$vehicleId")},
-                onJobClick = {vehicleId, itemId -> navController.navigate("job/$vehicleId/$itemId") },
+                onAddMaintenanceClick = { vehicleId -> navController.navigate("add_maintenance/$vehicleId") },
+                onJobClick = { vehicleId, itemId -> navController.navigate("job/$vehicleId/$itemId") },
                 onTiresClick = { vehicleId -> navController.navigate("tires/$vehicleId") },
                 onNavigateBack = { navController.popBackStack() }
             )
@@ -139,12 +136,12 @@ fun LifesBudgetNavigation(
         composable(
             route = "job/{vehicleId}/{itemId}",
             arguments = listOf(
-                navArgument("vehicleId") {type = NavType.IntType },
+                navArgument("vehicleId") { type = NavType.IntType },
                 navArgument("itemId") { type = NavType.IntType }
             )
         ) {
             JobScreenRoot(
-                onNavigateBack = {navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() }
             )
         }
 

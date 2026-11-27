@@ -5,15 +5,21 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -21,15 +27,22 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,26 +50,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifesbudget.domain.BodyType
 import com.lifesbudget.domain.ItemStatus
 import com.lifesbudget.domain.MaintenanceItem
+import com.lifesbudget.domain.MaintenanceSchedule
 import com.lifesbudget.domain.MaintenanceStatus
 import com.lifesbudget.domain.Status
 import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.ui.addmaintenancescreen.milesLabel
 import com.lifesbudget.ui.addmaintenancescreen.monthsLabel
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.TextButton
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Slider
-import androidx.compose.ui.text.input.KeyboardType
-import com.lifesbudget.domain.MaintenanceSchedule
 import kotlin.math.roundToInt
+
 @Composable
 fun VehicleScreenRoot(
     viewModel: VehicleScreenViewModel = hiltViewModel(),
@@ -95,7 +96,7 @@ fun VehicleScreen(
     items: List<ItemStatus>,
     onAddMaintenanceClick: () -> Unit,
     onJobClick: (Int) -> Unit,
-    onDeleteVehicle:() -> Unit,
+    onDeleteVehicle: () -> Unit,
     onConfirmEstimate: () -> Unit,
     checkIn: CheckInForm,
     onUpdateClick: () -> Unit,
@@ -107,11 +108,13 @@ fun VehicleScreen(
     onNavigateBack: () -> Unit
 ) {
 
-    var showDeleteConfirm by remember {mutableStateOf(false) }
+    var showDeleteConfirm by remember { mutableStateOf(false) }
 
-    val worstTire = items.filter { MaintenanceSchedule.isTire(it.item.name) }.minByOrNull { it.fractionLeft }
-    val rows = (items.filterNot { MaintenanceSchedule.isTire(it.item.name) } + listOfNotNull(worstTire))
-        .sortedBy { it.fractionLeft }
+    val worstTire =
+        items.filter { MaintenanceSchedule.isTire(it.item.name) }.minByOrNull { it.fractionLeft }
+    val rows =
+        (items.filterNot { MaintenanceSchedule.isTire(it.item.name) } + listOfNotNull(worstTire))
+            .sortedBy { it.fractionLeft }
 
     Scaffold(
         topBar = {
@@ -127,10 +130,10 @@ fun VehicleScreen(
                 },
 
                 actions = {
-                    IconButton(onClick = { showDeleteConfirm = true}) {
-                        Icon (
+                    IconButton(onClick = { showDeleteConfirm = true }) {
+                        Icon(
                             imageVector = Icons.Default.Delete,
-                            contentDescription =  "Delete Vehicle"
+                            contentDescription = "Delete Vehicle"
                         )
                     }
                 }
@@ -196,7 +199,7 @@ fun VehicleScreen(
     }
     if (showDeleteConfirm) {
         AlertDialog(
-            onDismissRequest = { showDeleteConfirm = false},
+            onDismissRequest = { showDeleteConfirm = false },
             title = { Text("Delete this vehicle?") },
             text = { Text("This also deletes all of its jobs and history.") },
             confirmButton = {
@@ -208,7 +211,7 @@ fun VehicleScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = {showDeleteConfirm = false}) { Text("Cancel") }
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
             }
         )
     }
@@ -291,7 +294,8 @@ fun VehicleHeader(vehicle: Vehicle) {
                     fontWeight = FontWeight.SemiBold
                 )
                 Text(
-                    text = "About %,d miles".format(MaintenanceStatus.estimatedMiles(vehicle)),                    style = MaterialTheme.typography.bodyMedium,
+                    text = "About %,d miles".format(MaintenanceStatus.estimatedMiles(vehicle)),
+                    style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -305,7 +309,7 @@ fun VehicleHeader(vehicle: Vehicle) {
     }
 }
 
-//one job: its name, how often, and when it was last done // with status color
+// with status color: //one job: its name, status color, and how often it's done
 @Composable
 fun MaintenanceItemCard(
     itemStatus: ItemStatus,
@@ -357,7 +361,11 @@ fun TiresCard(worstTire: ItemStatus, onClick: () -> Unit) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "${MaintenanceSchedule.tireLabel(worstTire.item.name)}: ${MaintenanceStatus.message(worstTire)}",
+                text = "${MaintenanceSchedule.tireLabel(worstTire.item.name)}: ${
+                    MaintenanceStatus.message(
+                        worstTire
+                    )
+                }",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold
             )
@@ -403,22 +411,24 @@ fun CheckInBanner(vehicle: Vehicle, onConfirm: () -> Unit, onUpdate: () -> Unit)
     }
 }
 
-fun statusColor(status: Status): Color = when(status) {
+fun statusColor(status: Status): Color = when (status) {
     Status.OVERDUE -> Color(0xFFE53935)    //red
     Status.DUE_SOON -> Color(0xFFFFC107)   //yellow
     Status.GOOD -> Color(0xFF43A047)       //green
 
 }
 
-fun statusTextColor(status: Status): Color = when(status) {
+fun statusTextColor(status: Status): Color = when (status) {
     Status.DUE_SOON -> Color.Black
     else -> Color.White
 }
+
 //"Every 5,000 mi or 6 months"  "Every 48 months"  "Every 40,000 mi"
 private fun intervalText(item: MaintenanceItem): String {
     return when {
         item.intervalMiles != null && item.intervalMonths != null ->
             "Every ${milesLabel(item.intervalMiles)} or ${monthsLabel(item.intervalMonths)}"
+
         item.intervalMiles != null -> "Every ${milesLabel(item.intervalMiles)}"
         item.intervalMonths != null -> "Every ${monthsLabel(item.intervalMonths)}"
         else -> ""
@@ -433,10 +443,12 @@ fun VehicleScreenPreview() {
             vehicle = Vehicle(1, "preview", 2018, "Toyota", "Camry", "SEDAN", 45210, 0L, 1200),
             items = listOf(
                 MaintenanceStatus.statusFor(
-                    MaintenanceItem(1, 1, "Oil change", 5000, 6, 40000, 1794390000000), currentMiles = 45210
+                    MaintenanceItem(1, 1, "Oil change", 5000, 6, 40000, 1794390000000),
+                    currentMiles = 45210
                 ),
                 MaintenanceStatus.statusFor(
-                MaintenanceItem(2, 1, "Battery", null, 48, 45210, 1794390000000), currentMiles = 45210
+                    MaintenanceItem(2, 1, "Battery", null, 48, 45210, 1794390000000),
+                    currentMiles = 45210
                 )
             ),
             onAddMaintenanceClick = {},

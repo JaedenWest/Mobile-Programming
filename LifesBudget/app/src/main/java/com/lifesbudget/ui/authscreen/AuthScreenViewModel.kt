@@ -2,8 +2,8 @@ package com.lifesbudget.ui.authscreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.lifesbudget.data.auth.AuthRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -57,7 +57,10 @@ class AuthScreenViewModel @Inject constructor(
 
             result.onFailure { exception ->
                 _uiState.update {
-                    it.copy(isLoading = false, errorMessage = exception.localizedMessage ?: "Authentication failed.")
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = exception.localizedMessage ?: "Authentication failed."
+                    )
                 }
             }.onSuccess {
                 _uiState.update { it.copy(isLoading = false) }

@@ -45,8 +45,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.lifesbudget.domain.BodyType
-import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.domain.MaintenanceStatus
+import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.domain.VehicleWithStatus
 import com.lifesbudget.ui.vehiclescreen.statusColor
 import kotlinx.coroutines.launch
@@ -126,7 +126,7 @@ fun HomeScreen(
                     }
                 )
             },
-            // round + button in the corner (same idea as GeoCamera's photo button)
+            //add vehicle button
             floatingActionButton = {
                 FloatingActionButton(onClick = onAddVehicleClick) {
                     Icon(
@@ -212,17 +212,22 @@ fun VehicleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = "About %,d miles".format(MaintenanceStatus.estimatedMiles(vehicle)),                    style = MaterialTheme.typography.bodySmall,
+                    text = "About %,d miles".format(MaintenanceStatus.estimatedMiles(vehicle)),
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                if(mostUrgent != null) {
+                if (mostUrgent != null) {
                     Text(
-                        text = "Next: ${mostUrgent.item.name} · ${MaintenanceStatus.message(mostUrgent)}",
+                        text = "Next: ${mostUrgent.item.name} · ${
+                            MaintenanceStatus.message(
+                                mostUrgent
+                            )
+                        }",
                         style = MaterialTheme.typography.bodySmall,
                         fontWeight = FontWeight.SemiBold,
                         color = statusColor(mostUrgent.status)
 
-                        )
+                    )
                 }
             }
             // right side: picture of the body type
@@ -242,8 +247,32 @@ fun HomeScreenPreview() {
     MaterialTheme {
         HomeScreen(
             vehicles = listOf(
-                VehicleWithStatus(Vehicle(1, "preview", 2018, "Toyota", "Camry", "SEDAN", 45210, 0L, 1200), null),
-                VehicleWithStatus(Vehicle(2, "preview", 2021, "Ford", "F-150", "TRUCK", 30100, 0L, 1500), null)
+                VehicleWithStatus(
+                    Vehicle(
+                        1,
+                        "preview",
+                        2018,
+                        "Toyota",
+                        "Camry",
+                        "SEDAN",
+                        45210,
+                        0L,
+                        1200
+                    ), null
+                ),
+                VehicleWithStatus(
+                    Vehicle(
+                        2,
+                        "preview",
+                        2021,
+                        "Ford",
+                        "F-150",
+                        "TRUCK",
+                        30100,
+                        0L,
+                        1500
+                    ), null
+                )
             ),
             onAddVehicleClick = {},
             onSignOut = {},
@@ -256,6 +285,10 @@ fun HomeScreenPreview() {
 @Composable
 fun HomeScreenEmptyPreview() {
     MaterialTheme {
-        HomeScreen(vehicles = emptyList(), onAddVehicleClick = {}, onSignOut = {}, onVehicleClick = {})
+        HomeScreen(
+            vehicles = emptyList(),
+            onAddVehicleClick = {},
+            onSignOut = {},
+            onVehicleClick = {})
     }
 }

@@ -13,14 +13,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface MaintenanceDao {
 
-    //every vehicle that belongs to the user, newest year first
-    //Flow is the list updates whenever vehicle is edited or added
-
-
+    //every job for all of the user's vehicles (home uses this to find each car's most urgent job)
     @Query(
         "SELECT maintenance_items.* FROM maintenance_items " +
-        "JOIN vehicles ON maintenance_items.vehicleId = vehicles.id " +
-        "WHERE vehicles.userId = :userId"
+                "JOIN vehicles ON maintenance_items.vehicleId = vehicles.id " +
+                "WHERE vehicles.userId = :userId"
     )
     fun getItemsForUser(userId: String): Flow<List<MaintenanceItem>>
 
