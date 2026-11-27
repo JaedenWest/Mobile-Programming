@@ -16,5 +16,7 @@ data class Vehicle (
     val bodyType: String,
     val odometer: Int,
     val odometerDate: Long,
-    val milesPerMonth: Int
+    val milesPerMonth: Int,
+    val addedDate: Long = System.currentTimeMillis(),
+    val checkInDone: Boolean = false
 )

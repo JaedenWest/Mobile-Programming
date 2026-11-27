@@ -33,6 +33,17 @@ object MaintenanceStatus {
         return vehicle.odometer + (vehicle.milesPerMonth * daysSince / 30.4).toInt()
     }
 
+    const val CHECK_IN_DAYS = 30
+
+    fun daysSince(millis: Long, now: Long = System.currentTimeMillis()): Long {
+        return (now - millis) / (1000L * 60 * 60 * 24)
+    }
+
+    //one time only: 30 days after the car was added, until the user answers
+    fun needsCheckIn(vehicle: Vehicle, now: Long = System.currentTimeMillis()): Boolean {
+        return !vehicle.checkInDone && daysSince(vehicle.addedDate, now) >= CHECK_IN_DAYS
+    }
+
     //works out one job's status ("whichever comes first": miles or time)
     fun statusFor(item: MaintenanceItem, currentMiles: Int, today: LocalDate = LocalDate.now()): ItemStatus {
 

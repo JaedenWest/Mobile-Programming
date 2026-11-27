@@ -20,6 +20,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import android.content.Context
+import dagger.hilt.android.qualifiers.ApplicationContext
+import com.lifesbudget.util.CheckInAlarm
 
 data class AddVehicleUiState(
     val year: String = "",
@@ -42,7 +45,8 @@ class AddVehicleScreenViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val vehicleRepository: VehicleRepository,
     private val vehicleInfoRepository: VehicleInfoRepository,
-    private val maintenanceRepository: MaintenanceRepository
+    private val maintenanceRepository: MaintenanceRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AddVehicleUiState())
@@ -166,6 +170,7 @@ class AddVehicleScreenViewModel @Inject constructor(
                 )
             }
             maintenanceRepository.insertItems(defaultJobs)
+            CheckInAlarm.schedule(context, newVehicleId, "${state.make.trim()} ${state.model.trim()}")
 
             onSaved()
         }

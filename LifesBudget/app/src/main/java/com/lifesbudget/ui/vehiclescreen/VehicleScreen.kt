@@ -42,16 +42,20 @@ import com.lifesbudget.domain.Status
 import com.lifesbudget.domain.Vehicle
 import com.lifesbudget.ui.addmaintenancescreen.milesLabel
 import com.lifesbudget.ui.addmaintenancescreen.monthsLabel
-import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
-
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.ui.text.input.KeyboardType
+import kotlin.math.roundToInt
 @Composable
 fun VehicleScreenRoot(
     viewModel: VehicleScreenViewModel = hiltViewModel(),
@@ -61,6 +65,7 @@ fun VehicleScreenRoot(
 ) {
     val vehicle by viewModel.vehicle.collectAsStateWithLifecycle()
     val items by viewModel.items.collectAsStateWithLifecycle()
+    val checkIn by viewModel.checkIn.collectAsStateWithLifecycle()
 
     VehicleScreen(
         vehicle = vehicle,
@@ -69,6 +74,13 @@ fun VehicleScreenRoot(
         onAddMaintenanceClick = { onAddMaintenanceClick(viewModel.vehicleId) },
         onJobClick = { itemId -> onJobClick(viewModel.vehicleId, itemId) },
         onDeleteVehicle = { viewModel.deleteVehicle(onDeleted = onNavigateBack) },
+        onConfirmEstimate = viewModel::confirmEstimate,
+        checkIn = checkIn,
+        onUpdateClick = viewModel::onUpdateClicked,
+        onCheckInMilesChange = viewModel::onCheckInMilesChanged,
+        onMilesPerMonthChange = viewModel::onMilesPerMonthChanged,
+        onDismissCheckIn = viewModel::onDismissCheckIn,
+        onSaveCheckIn = viewModel::saveCheckIn,
         onNavigateBack = onNavigateBack
     )
 }
@@ -81,6 +93,13 @@ fun VehicleScreen(
     onAddMaintenanceClick: () -> Unit,
     onJobClick: (Int) -> Unit,
     onDeleteVehicle:() -> Unit,
+    onConfirmEstimate: () -> Unit,
+    checkIn: CheckInForm,
+    onUpdateClick: () -> Unit,
+    onCheckInMilesChange: (String) -> Unit,
+    onMilesPerMonthChange: (Float) -> Unit,
+    onDismissCheckIn: () -> Unit,
+    onSaveCheckIn: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
 
@@ -127,6 +146,16 @@ fun VehicleScreen(
                 item { VehicleHeader(vehicle = vehicle) }
             }
 
+            if (vehicle != null && MaintenanceStatus.needsCheckIn(vehicle)) {
+                item {
+                    CheckInBanner(
+                        vehicle = vehicle,
+                        onConfirm = onConfirmEstimate,
+                        onUpdate = onUpdateClick
+                    )
+                }
+            }
+
             item {
                 Text("Maintenance (${items.size})", style = MaterialTheme.typography.titleMedium)
             }
@@ -162,11 +191,66 @@ fun VehicleScreen(
                     showDeleteConfirm = false
                     onDeleteVehicle()
                 }) {
-                    Text("delete", color = MaterialTheme.colorScheme.error)
+                    Text("Delete", color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = {
                 TextButton(onClick = {showDeleteConfirm = false}) { Text("Cancel") }
+            }
+        )
+    }
+
+    if (checkIn.showDialog && vehicle != null) {
+        AlertDialog(
+            onDismissRequest = onDismissCheckIn,
+            title = { Text("Update mileage") },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = checkIn.miles,
+                        onValueChange = onCheckInMilesChange,
+                        label = { Text("Odometer right now") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    //the comparison: what they drove vs. what they told us
+                    if (checkIn.actualPerMonth != null) {
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Text(
+                            text = "You drove about %,d mi/month. You had set %,d."
+                                .format(checkIn.actualPerMonth, vehicle.milesPerMonth),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text(
+                        text = "Miles per month: %,d".format(checkIn.milesPerMonth.roundToInt()),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Slider(
+                        value = checkIn.milesPerMonth,
+                        onValueChange = onMilesPerMonthChange,
+                        valueRange = 0f..MAX_MILES_PER_MONTH
+                    )
+
+                    if (checkIn.errorMessage != null) {
+                        Text(
+                            text = checkIn.errorMessage,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onSaveCheckIn) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = onDismissCheckIn) { Text("Cancel") }
             }
         )
     }
@@ -243,6 +327,40 @@ fun MaintenanceItemCard(
     }
 }
 
+@Composable
+fun CheckInBanner(vehicle: Vehicle, onConfirm: () -> Unit, onUpdate: () -> Unit) {
+    val days = MaintenanceStatus.daysSince(vehicle.addedDate)
+    val since = if (days >= 60) "${days / 30} months" else "$days days"
+
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Mileage check-in",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "It's been $since since you added this vehicle. " +
+                        "We estimate about %,d miles. Does that look right?"
+                            .format(MaintenanceStatus.estimatedMiles(vehicle)),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onUpdate) { Text("Update") }
+                Button(onClick = onConfirm) { Text("Looks right") }
+            }
+        }
+    }
+}
+
 fun statusColor(status: Status): Color = when(status) {
     Status.OVERDUE -> Color(0xFFE53935)    //red
     Status.DUE_SOON -> Color(0xFFFFC107)   //yellow
@@ -265,13 +383,6 @@ private fun intervalText(item: MaintenanceItem): String {
     }
 }
 
-
-private fun formatDate(millis: Long): String {
-    return Instant.ofEpochMilli(millis)
-        .atZone(ZoneId.systemDefault())
-        .format(DateTimeFormatter.ofPattern("MMM d, yyyy"))
-}
-
 @Preview(showBackground = true)
 @Composable
 fun VehicleScreenPreview() {
@@ -289,6 +400,13 @@ fun VehicleScreenPreview() {
             onAddMaintenanceClick = {},
             onJobClick = {},
             onDeleteVehicle = {},
+            onConfirmEstimate = {},
+            checkIn = CheckInForm(),
+            onUpdateClick = {},
+            onCheckInMilesChange = {},
+            onMilesPerMonthChange = {},
+            onDismissCheckIn = {},
+            onSaveCheckIn = {},
             onNavigateBack = {}
         )
     }
