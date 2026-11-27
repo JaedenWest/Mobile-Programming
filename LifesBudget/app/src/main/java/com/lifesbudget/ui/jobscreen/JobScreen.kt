@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -27,6 +28,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -38,8 +42,7 @@ import com.lifesbudget.ui.vehiclescreen.MaintenanceItemCard
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-
-
+import androidx.compose.foundation.layout.Row
 @Composable
 fun JobScreenRoot(
     viewModel: JobScreenViewModel = hiltViewModel(),
@@ -54,6 +57,13 @@ fun JobScreenRoot(
         onMilesChange = viewModel::onMilesChanged,
         onCostChange = viewModel::onCostChanged,
         onSaveMarkDone = viewModel::saveMarkDone,
+        onRecordClick = viewModel::onRecordClicked,
+        onEditMilesChange = viewModel::onEditMilesChanged,
+        onEditCostChange = viewModel::onEditCostChanged,
+        onDismissEdit = viewModel::onDismissEdit,
+        onSaveEdit = viewModel::saveEditRecord,
+        onDeleteRecord = viewModel::deleteRecord,
+        onDeleteJob = { viewModel.deleteJob(onDeleted = onNavigateBack) },
         onNavigateBack = onNavigateBack
     )
 }
@@ -67,8 +77,16 @@ fun JobScreen(
     onMilesChange: (String) -> Unit,
     onCostChange: (String) -> Unit,
     onSaveMarkDone: () -> Unit,
+    onRecordClick: (ServiceRecord) -> Unit,
+    onEditMilesChange: (String) -> Unit,
+    onEditCostChange: (String) -> Unit,
+    onDismissEdit: () -> Unit,
+    onSaveEdit: () -> Unit,
+    onDeleteRecord: () -> Unit,
+    onDeleteJob: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
+    var showDeleteConfirm by remember { mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -79,6 +97,11 @@ fun JobScreen(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = "Back"
                         )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { showDeleteConfirm = true }) {
+                        Icon(Icons.Default.Delete, contentDescription = "Delete job")
                     }
                 }
             )
@@ -120,7 +143,7 @@ fun JobScreen(
                 }
             } else {
                 items(uiState.records, key = { it.id }) { record ->
-                    RecordRow(record = record)
+                    RecordRow(record = record, onClick = { onRecordClick(record) })
                 }
             }
         }
@@ -168,21 +191,85 @@ fun JobScreen(
             }
         )
     }
-}
+        if (uiState.editForm.record != null) {
+            AlertDialog(
+                onDismissRequest = onDismissEdit,
+                title = { Text("Edit history") },
+                text = {
+                    Column {
+                        OutlinedTextField(
+                            value = uiState.editForm.miles,
+                            onValueChange = onEditMilesChange,
+                            label = { Text("Miles when it was done") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        OutlinedTextField(
+                            value = uiState.editForm.cost,
+                            onValueChange = onEditCostChange,
+                            label = { Text("Cost (optional)") },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        if (uiState.editForm.errorMessage != null) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            Text(
+                                text = uiState.editForm.errorMessage,
+                                color = MaterialTheme.colorScheme.error,
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = onSaveEdit) { Text("Save") }
+                },
+                dismissButton = {
+                    Row {
+                        TextButton(onClick = onDeleteRecord) {
+                            Text("Delete", color = MaterialTheme.colorScheme.error)
+                        }
+                        TextButton(onClick = onDismissEdit) { Text("Cancel") }
+                    }
+                }
+            )
+        }
 
-@Composable
-fun RecordRow(record: ServiceRecord) {
-    val costText = if (record.cost != null) " · $%.2f".format(record.cost) else ""
-
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = "${formatDate(record.date)} · %,d mi$costText".format(record.miles),
-            style = MaterialTheme.typography.bodyLarge,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(16.dp)
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false },
+            title = { Text("Delete this job?") },
+            text = { Text("This also deletes its history.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirm = false
+                    onDeleteJob()
+                }) { Text("Delete", color = MaterialTheme.colorScheme.error) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirm = false }) { Text("Cancel") }
+            }
         )
     }
-}
+    }
+
+    //one row of history; tap it to edit
+    @Composable
+    fun RecordRow(record: ServiceRecord, onClick: () -> Unit = {}) {
+        val costText = if (record.cost != null) " · $%.2f".format(record.cost) else ""
+
+        Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "${formatDate(record.date)} · %,d mi$costText".format(record.miles),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.padding(16.dp)
+            )
+        }
+    }
 
 //1794390000000 -> "Nov 22, 2026"
 private fun formatDate(millis: Long): String {

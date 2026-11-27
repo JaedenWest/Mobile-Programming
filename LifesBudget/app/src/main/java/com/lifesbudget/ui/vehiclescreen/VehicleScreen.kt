@@ -45,6 +45,12 @@ import com.lifesbudget.ui.addmaintenancescreen.monthsLabel
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
 
 @Composable
 fun VehicleScreenRoot(
@@ -62,6 +68,7 @@ fun VehicleScreenRoot(
         //the Root fills in which vehicle, so the screen doesn't need to know the id
         onAddMaintenanceClick = { onAddMaintenanceClick(viewModel.vehicleId) },
         onJobClick = { itemId -> onJobClick(viewModel.vehicleId, itemId) },
+        onDeleteVehicle = { viewModel.deleteVehicle(onDeleted = onNavigateBack) },
         onNavigateBack = onNavigateBack
     )
 }
@@ -73,8 +80,11 @@ fun VehicleScreen(
     items: List<ItemStatus>,
     onAddMaintenanceClick: () -> Unit,
     onJobClick: (Int) -> Unit,
+    onDeleteVehicle:() -> Unit,
     onNavigateBack: () -> Unit
 ) {
+
+    var showDeleteConfirm by remember {mutableStateOf(false) }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -86,9 +96,19 @@ fun VehicleScreen(
                             contentDescription = "Back"
                         )
                     }
+                },
+
+                actions = {
+                    IconButton(onClick = { showDeleteConfirm = true}) {
+                        Icon (
+                            imageVector = Icons.Default.Delete,
+                            contentDescription =  "Delete Vehicle"
+                        )
+                    }
                 }
             )
         },
+
         floatingActionButton = {
             FloatingActionButton(onClick = onAddMaintenanceClick) {
                 Icon(imageVector = Icons.Default.Add, contentDescription = "Add Maintenance")
@@ -131,6 +151,24 @@ fun VehicleScreen(
                 }
             }
         }
+    }
+    if (showDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showDeleteConfirm = false},
+            title = { Text("Delete this vehicle?") },
+            text = { Text("This also deletes all of its jobs and history.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    showDeleteConfirm = false
+                    onDeleteVehicle()
+                }) {
+                    Text("delete", color = MaterialTheme.colorScheme.error)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = {showDeleteConfirm = false}) { Text("Cancel") }
+            }
+        )
     }
 }
 
@@ -250,6 +288,7 @@ fun VehicleScreenPreview() {
             ),
             onAddMaintenanceClick = {},
             onJobClick = {},
+            onDeleteVehicle = {},
             onNavigateBack = {}
         )
     }

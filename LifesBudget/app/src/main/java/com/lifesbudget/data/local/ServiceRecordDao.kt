@@ -19,6 +19,9 @@ interface ServiceRecordDao {
     @Insert
     suspend fun insertRecord(serviceRecord: ServiceRecord): Long
 
+    @Update
+    suspend fun updateRecord(serviceRecord: ServiceRecord)
+
     @Delete
     suspend fun deleteRecord(serviceRecord: ServiceRecord)
 }

@@ -11,6 +11,7 @@ import com.lifesbudget.domain.MaintenanceItem
 import com.lifesbudget.domain.MaintenanceSchedule
 import com.lifesbudget.domain.MaintenanceStatus
 import com.lifesbudget.domain.ServiceRecord
+import com.lifesbudget.domain.Vehicle
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,23 +51,39 @@ class AddMaintenanceScreenViewModel @Inject constructor(
     private val _uiState = MutableStateFlow(AddMaintenanceUiState())
     val uiState: StateFlow<AddMaintenanceUiState> = _uiState.asStateFlow()
 
+    private var vehicle: Vehicle? = null
+
 
     //runs after viewmodel is created
     //load the vehicle
     init {
         viewModelScope.launch {
-            val vehicle = vehicleRepository.getVehicleById(vehicleId)
+            vehicle = vehicleRepository.getVehicleById(vehicleId)
+            val vehicle = vehicle
             if (vehicle != null) {
-                val jobs = maintenanceRepository.getItemsForVehicle(vehicleId).first()
                 _uiState.update {
-                    it.copy(existingJobs = jobs)
+                    it.copy(
+                        vehicleName = "${vehicle.year} ${vehicle.make} ${vehicle.model}",
+                        bodyType = BodyType.fromName(vehicle.bodyType),
+                        lastDoneMiles = MaintenanceStatus.estimatedMiles(vehicle).toString()
+                        )
                 }
             }
+
+            //the jobs this car already has
+            val jobs = maintenanceRepository.getItemsForVehicle(vehicleId).first()
+            _uiState.update { it.copy(existingJobs = jobs) }
         }
     }
 
     private fun findExisting(name: String): MaintenanceItem? {
         return _uiState.value.existingJobs.find { it.name.equals(name.trim(), ignoreCase = true)}
+    }
+
+    private fun estimatedMilesText(date: Long): String? {
+        return vehicle?.let {
+            MaintenanceStatus.estimatedMiles(it, now = date).coerceAtLeast(0).toString()
+        }
     }
     fun onJobNameChanged(value: String) {
         //this is the maintenance job that we will be adjusting info for
@@ -78,6 +95,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
                     jobName = value,
                     intervalMiles = existing.intervalMiles,
                     intervalMonths = existing.intervalMonths,
+                    lastDoneMiles = estimatedMilesText(it.lastDoneDate) ?: it.lastDoneMiles,
                     errorMessage = null
                 )
             } else {
@@ -85,6 +103,7 @@ class AddMaintenanceScreenViewModel @Inject constructor(
                     jobName = value,
                     intervalMiles = default?.intervalMiles ?: it.intervalMiles,
                     intervalMonths = default?.intervalMonths ?: it.intervalMonths,
+                    lastDoneMiles = estimatedMilesText(it.lastDoneDate) ?: it.lastDoneMiles,
                     errorMessage = null
                 )
             }
@@ -124,7 +143,10 @@ class AddMaintenanceScreenViewModel @Inject constructor(
     }
 
     fun onLastDoneDateChanged(value: Long) {
-        _uiState.update { it.copy(lastDoneDate = value, errorMessage = null) }
+        val estimate = vehicle?.let {
+            MaintenanceStatus.estimatedMiles(it, now = value).coerceAtLeast(0)
+        }
+        _uiState.update { it.copy(lastDoneDate = value, lastDoneMiles = estimate?.toString() ?: it.lastDoneMiles, errorMessage = null) }
     }
 
     fun saveMaintenance(onSaved: () -> Unit) {

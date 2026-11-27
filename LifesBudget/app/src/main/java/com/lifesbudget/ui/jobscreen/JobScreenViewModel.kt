@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 
 
 data class MarkDoneForm(
@@ -27,11 +28,19 @@ data class MarkDoneForm(
     val errorMessage: String? = null
 )
 
+data class EditRecordForm(
+    val record: ServiceRecord? = null,
+    val miles: String = "",
+    val cost: String = "",
+    val errorMessage: String? = null
+)
+
 //everything the job screen shows
 data class JobUiState(
     val itemStatus: ItemStatus? = null,
     val records: List<ServiceRecord> = emptyList(),  //history, newest first
-    val form: MarkDoneForm = MarkDoneForm()
+    val form: MarkDoneForm = MarkDoneForm(),
+    val editForm: EditRecordForm = EditRecordForm()
 )
 
 @HiltViewModel
@@ -46,17 +55,20 @@ class JobScreenViewModel @Inject constructor(
 
     private val _form = MutableStateFlow(MarkDoneForm())
 
+    private val _editForm = MutableStateFlow(EditRecordForm())
+
     //watch the car, the job, its history and the pop-up; rebuild the screen when any change
     val uiState: StateFlow<JobUiState> = combine(
         vehicleRepository.getVehicleFlow(vehicleId),
         maintenanceRepository.getItemFlow(itemId),
         serviceRecordRepository.getRecordsForItem(itemId),
-        _form
-    ) { vehicle, item, records, form ->
+        _form,
+        _editForm
+    ) { vehicle, item, records, form, editForm ->
         val itemStatus = if (vehicle != null && item != null) {
             MaintenanceStatus.statusFor(item, MaintenanceStatus.estimatedMiles(vehicle))
         } else null
-        JobUiState(itemStatus = itemStatus, records = records, form = form)
+        JobUiState(itemStatus = itemStatus, records = records, form = form, editForm = editForm)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
@@ -101,7 +113,7 @@ class JobScreenViewModel @Inject constructor(
         if (form.cost.isNotBlank() && cost == null) {
             _form.update { it.copy(errorMessage = "Cost must be a number, like 45.99") }
             return
-        }
+            }
 
         viewModelScope.launch {
             val now = System.currentTimeMillis()
@@ -126,6 +138,73 @@ class JobScreenViewModel @Inject constructor(
             }
 
             _form.value = MarkDoneForm()
+        }
+    }
+
+
+    fun deleteJob(onDeleted: () -> Unit) {
+        viewModelScope.launch {
+            val item = maintenanceRepository.getItemById(itemId) ?: return@launch
+            maintenanceRepository.deleteItem(item)
+            onDeleted()
+        }
+    }
+        fun deleteRecord() {
+            val record = _editForm.value.record ?: return
+            viewModelScope.launch {
+                serviceRecordRepository.deleteRecord(record)
+                resyncJob()
+                _editForm.value = EditRecordForm()
+            }
+        }
+
+        private suspend fun resyncJob() {
+            val item = maintenanceRepository.getItemById(itemId) ?: return
+            val records = serviceRecordRepository.getRecordsForItem(itemId).first()
+            val newest = records.maxByOrNull { it.miles } ?: return
+            maintenanceRepository.updateItem(
+                item.copy(lastDoneMiles = newest.miles, lastDoneDate = newest.date)
+            )
+        }
+    fun onRecordClicked(record: ServiceRecord) {
+        _editForm.value = EditRecordForm(
+            record = record,
+            miles = record.miles.toString(),
+            cost = record.cost?.let { "%.2f".format(it) } ?: ""
+        )
+    }
+
+    fun onEditMilesChanged(value: String) {
+        _editForm.update { it.copy(miles = value, errorMessage = null) }
+    }
+
+    fun onEditCostChanged(value: String) {
+        _editForm.update { it.copy(cost = value, errorMessage = null) }
+    }
+
+    fun onDismissEdit() {
+        _editForm.value = EditRecordForm()
+    }
+
+    fun saveEditRecord() {
+        val form = _editForm.value
+        val record = form.record ?: return
+        val miles = form.miles.toIntOrNull()
+        val cost = form.cost.toDoubleOrNull()
+
+        if (miles == null || miles < 0) {
+            _editForm.update { it.copy(errorMessage = "Enter the miles when it was done.") }
+            return
+        }
+        if (form.cost.isNotBlank() && cost == null) {
+            _editForm.update { it.copy(errorMessage = "Cost must be a number, like 45.99") }
+            return
+        }
+
+        viewModelScope.launch {
+            serviceRecordRepository.updateRecord(record.copy(miles = miles, cost = cost))
+            resyncJob()
+            _editForm.value = EditRecordForm()
         }
     }
 }

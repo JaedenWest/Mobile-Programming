@@ -34,6 +34,14 @@ class VehicleScreenViewModel @Inject constructor(
     private val _vehicle = MutableStateFlow<Vehicle?>(null)
     val vehicle: StateFlow<Vehicle?> = _vehicle.asStateFlow()
 
+
+    fun deleteVehicle(onDeleted: () -> Unit) {
+        viewModelScope.launch{
+            val vehicle = _vehicle.value ?: return@launch
+            vehicleRepository.deleteVehicle(vehicle)
+            onDeleted()
+        }
+    }
     //a Flow so the list updates by itself after a job is saved
     val items: StateFlow<List<ItemStatus>> = combine(
         _vehicle,

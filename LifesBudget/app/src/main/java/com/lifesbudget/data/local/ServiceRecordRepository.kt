@@ -18,6 +18,10 @@ class ServiceRecordRepository @Inject constructor(
         return serviceRecordDao.insertRecord(serviceRecord)
     }
 
+    suspend fun updateRecord(serviceRecord: ServiceRecord) {
+        serviceRecordDao.updateRecord(serviceRecord)
+    }
+
     suspend fun deleteRecord(serviceRecord: ServiceRecord){
         serviceRecordDao.deleteRecord(serviceRecord)
     }
