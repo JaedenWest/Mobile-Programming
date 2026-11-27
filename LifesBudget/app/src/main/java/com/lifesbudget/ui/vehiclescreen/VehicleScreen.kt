@@ -55,12 +55,14 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.ui.text.input.KeyboardType
+import com.lifesbudget.domain.MaintenanceSchedule
 import kotlin.math.roundToInt
 @Composable
 fun VehicleScreenRoot(
     viewModel: VehicleScreenViewModel = hiltViewModel(),
     onAddMaintenanceClick: (Int) -> Unit,
     onJobClick: (Int, Int) -> Unit,
+    onTiresClick: (Int) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val vehicle by viewModel.vehicle.collectAsStateWithLifecycle()
@@ -81,6 +83,7 @@ fun VehicleScreenRoot(
         onMilesPerMonthChange = viewModel::onMilesPerMonthChanged,
         onDismissCheckIn = viewModel::onDismissCheckIn,
         onSaveCheckIn = viewModel::saveCheckIn,
+        onTiresClick = { onTiresClick(viewModel.vehicleId) },
         onNavigateBack = onNavigateBack
     )
 }
@@ -100,10 +103,16 @@ fun VehicleScreen(
     onMilesPerMonthChange: (Float) -> Unit,
     onDismissCheckIn: () -> Unit,
     onSaveCheckIn: () -> Unit,
+    onTiresClick: () -> Unit,
     onNavigateBack: () -> Unit
 ) {
 
     var showDeleteConfirm by remember {mutableStateOf(false) }
+
+    val worstTire = items.filter { MaintenanceSchedule.isTire(it.item.name) }.minByOrNull { it.fractionLeft }
+    val rows = (items.filterNot { MaintenanceSchedule.isTire(it.item.name) } + listOfNotNull(worstTire))
+        .sortedBy { it.fractionLeft }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -157,10 +166,10 @@ fun VehicleScreen(
             }
 
             item {
-                Text("Maintenance (${items.size})", style = MaterialTheme.typography.titleMedium)
+                Text("Maintenance (${rows.size})", style = MaterialTheme.typography.titleMedium)
             }
 
-            if (items.isEmpty()) {
+            if (rows.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier
@@ -172,11 +181,15 @@ fun VehicleScreen(
                     }
                 }
             } else {
-                items(items, key = { it.item.id }) { itemStatus ->
-                    MaintenanceItemCard(
-                        itemStatus = itemStatus,
-                        onClick = {onJobClick(itemStatus.item.id) }
-                    )
+                items(rows, key = { it.item.id }) { itemStatus ->
+                    if (MaintenanceSchedule.isTire(itemStatus.item.name)) {
+                        TiresCard(worstTire = itemStatus, onClick = onTiresClick)
+                    } else {
+                        MaintenanceItemCard(
+                            itemStatus = itemStatus,
+                            onClick = { onJobClick(itemStatus.item.id) }
+                        )
+                    }
                 }
             }
         }
@@ -328,6 +341,35 @@ fun MaintenanceItemCard(
 }
 
 @Composable
+fun TiresCard(worstTire: ItemStatus, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = statusColor(worstTire.status),
+            contentColor = statusTextColor(worstTire.status)
+        )
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Tires",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "${MaintenanceSchedule.tireLabel(worstTire.item.name)}: ${MaintenanceStatus.message(worstTire)}",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            Text(
+                text = "Tap to see all tires",
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}
+
+@Composable
 fun CheckInBanner(vehicle: Vehicle, onConfirm: () -> Unit, onUpdate: () -> Unit) {
     val days = MaintenanceStatus.daysSince(vehicle.addedDate)
     val since = if (days >= 60) "${days / 30} months" else "$days days"
@@ -407,6 +449,7 @@ fun VehicleScreenPreview() {
             onMilesPerMonthChange = {},
             onDismissCheckIn = {},
             onSaveCheckIn = {},
+            onTiresClick = {},
             onNavigateBack = {}
         )
     }

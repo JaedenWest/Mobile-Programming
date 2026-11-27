@@ -24,4 +24,12 @@ interface ServiceRecordDao {
 
     @Delete
     suspend fun deleteRecord(serviceRecord: ServiceRecord)
+
+    @Query(
+        "SELECT service_records.* FROM service_records " +
+                "JOIN maintenance_items ON service_records.itemId = maintenance_items.id " +
+                "WHERE maintenance_items.vehicleId = :vehicleId AND maintenance_items.name LIKE 'Tire (%' " +
+                "ORDER BY service_records.date DESC"
+    )
+    fun getTireRecordsForVehicle(vehicleId: Int): Flow<List<ServiceRecord>>
 }

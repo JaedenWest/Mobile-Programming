@@ -10,11 +10,20 @@ data class MaintenanceDefault(
 )
 
 object MaintenanceSchedule{
+    const val TIRE_FRONT_LEFT = "Tire (front left)"
+    const val TIRE_FRONT_RIGHT = "Tire (front right)"
+    const val TIRE_REAR_LEFT = "Tire (rear left)"
+    const val TIRE_REAR_RIGHT = "Tire (rear right)"
+    const val TIRE_FRONT = "Tire (front)"
+    const val TIRE_REAR = "Tire (rear)"
     //sedans, coupes and SUVs
     private val carJobs = listOf(
         MaintenanceDefault("Oil change", 5000, 6),
         MaintenanceDefault("Tire rotation", 6000, 6),
-        MaintenanceDefault("Tire replacement", 50000, 72),
+        MaintenanceDefault(TIRE_FRONT_LEFT, 50000, 72),
+        MaintenanceDefault(TIRE_FRONT_RIGHT, 50000, 72),
+        MaintenanceDefault(TIRE_REAR_LEFT, 50000, 72),
+        MaintenanceDefault(TIRE_REAR_RIGHT, 50000, 72),
         MaintenanceDefault("Brake pads", 40000, null),
         MaintenanceDefault("Battery", null, 48),
         MaintenanceDefault("Engine air filter", 15000, 12),
@@ -26,7 +35,10 @@ object MaintenanceSchedule{
     private val truckJobs = listOf(
         MaintenanceDefault("Oil change", 5000, 6),
         MaintenanceDefault("Tire rotation", 6000, 6),
-        MaintenanceDefault("Tire replacement", 50000, 72),
+        MaintenanceDefault(TIRE_FRONT_LEFT, 50000, 72),
+        MaintenanceDefault(TIRE_FRONT_RIGHT, 50000, 72),
+        MaintenanceDefault(TIRE_REAR_LEFT, 50000, 72),
+        MaintenanceDefault(TIRE_REAR_RIGHT, 50000, 72),
         MaintenanceDefault("Brake pads", 30000, null),
         MaintenanceDefault("Battery", null, 48),
         MaintenanceDefault("Engine air filter", 15000, 12),
@@ -38,7 +50,8 @@ object MaintenanceSchedule{
     private val motorcycleJobs = listOf(
         MaintenanceDefault("Oil change", 3000, 12),
         MaintenanceDefault("Chain clean and lube", 500, null),
-        MaintenanceDefault("Tire replacement", 10000, 60),
+        MaintenanceDefault(TIRE_FRONT, 10000, 60),
+        MaintenanceDefault(TIRE_REAR, 10000, 60),
         MaintenanceDefault("Brake pads", 15000, null),
         MaintenanceDefault("Battery", null, 36),
         MaintenanceDefault("Engine air filter", 12000, 12)
@@ -72,5 +85,11 @@ object MaintenanceSchedule{
 
     //choices for the "every X months" dropdown
     val monthOptions: List<Int> = (1..12).toList() + listOf(18, 24, 36, 48, 60, 72)
+
+
+    fun isTire(name: String): Boolean = name.startsWith("Tire (")
+
+    fun tireLabel(name: String): String =
+        name.removePrefix("Tire (").removeSuffix(")").replaceFirstChar { it.uppercase() }
 }
 

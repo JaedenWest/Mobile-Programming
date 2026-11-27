@@ -32,6 +32,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import com.lifesbudget.ui.tirescreen.TireScreenRoot
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -121,6 +122,16 @@ fun LifesBudgetNavigation(
             VehicleScreenRoot(
                 onAddMaintenanceClick = { vehicleId -> navController.navigate("add_maintenance/$vehicleId")},
                 onJobClick = {vehicleId, itemId -> navController.navigate("job/$vehicleId/$itemId") },
+                onTiresClick = { vehicleId -> navController.navigate("tires/$vehicleId") },
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        composable(
+            route = "tires/{vehicleId}",
+            arguments = listOf(navArgument("vehicleId") { type = NavType.IntType })
+        ) {
+            TireScreenRoot(
                 onNavigateBack = { navController.popBackStack() }
             )
         }

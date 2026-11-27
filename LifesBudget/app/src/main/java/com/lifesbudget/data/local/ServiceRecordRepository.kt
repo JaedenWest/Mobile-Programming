@@ -25,4 +25,8 @@ class ServiceRecordRepository @Inject constructor(
     suspend fun deleteRecord(serviceRecord: ServiceRecord){
         serviceRecordDao.deleteRecord(serviceRecord)
     }
+
+    fun getTireRecordsForVehicle(vehicleId: Int): Flow<List<ServiceRecord>> {
+        return serviceRecordDao.getTireRecordsForVehicle(vehicleId)
+    }
 }
