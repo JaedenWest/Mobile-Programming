@@ -129,6 +129,7 @@ fun LifesBudgetNavigation(
             arguments = listOf(navArgument("vehicleId") { type = NavType.IntType })
         ) {
             TireScreenRoot(
+                onRecordClick = {vehicleId, itemId -> navController.navigate("job/$vehicleId/$itemId")},
                 onNavigateBack = { navController.popBackStack() }
             )
         }

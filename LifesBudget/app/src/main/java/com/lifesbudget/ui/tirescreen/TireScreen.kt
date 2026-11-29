@@ -56,6 +56,7 @@ import kotlin.math.roundToInt
 @Composable
 fun TireScreenRoot(
     viewModel: TireScreenViewModel = hiltViewModel(),
+    onRecordClick: (Int, Int) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -68,6 +69,7 @@ fun TireScreenRoot(
         onCostChange = viewModel::onCostChanged,
         onDismissDialog = viewModel::onDismissDialog,
         onSaveReplace = viewModel::saveReplace,
+        onRecordClick = { itemId -> uiState.vehicle?.let { onRecordClick(it.id, itemId) } },
         onNavigateBack = onNavigateBack
     )
 }
@@ -82,6 +84,7 @@ fun TireScreen(
     onCostChange: (String) -> Unit,
     onDismissDialog: () -> Unit,
     onSaveReplace: () -> Unit,
+    onRecordClick: (Int) -> Unit,
     onNavigateBack: () -> Unit
 ) {
     val isMotorcycle = uiState.vehicle?.bodyType == BodyType.MotorCycle.name
@@ -199,7 +202,7 @@ fun TireScreen(
                 }
             } else {
                 items(uiState.records, key = { it.id }) { record ->
-                    TireRecordRow(record = record, tireName = namesById[record.itemId] ?: "")
+                    TireRecordRow(record = record, tireName = namesById[record.itemId] ?: "", onClick = {onRecordClick(record.itemId)})
                 }
             }
         }
@@ -289,10 +292,10 @@ fun TireBox(itemStatus: ItemStatus?, selectedIds: Set<Int>, onTireClick: (Int) -
 }
 
 @Composable
-fun TireRecordRow(record: ServiceRecord, tireName: String) {
+fun TireRecordRow(record: ServiceRecord, tireName: String, onClick: () -> Unit) {
     val costText = if (record.cost != null) " · $%.2f".format(record.cost) else ""
 
-    Card(modifier = Modifier.fillMaxWidth()) {
+    Card(onClick = onClick,modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
                 text = MaintenanceSchedule.tireLabel(tireName),

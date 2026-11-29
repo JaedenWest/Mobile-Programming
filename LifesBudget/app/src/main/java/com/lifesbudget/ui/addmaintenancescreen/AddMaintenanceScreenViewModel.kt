@@ -190,13 +190,14 @@ class AddMaintenanceScreenViewModel @Inject constructor(
                         cost = cost
                     )
                 )
-                val isNewest = miles >= existing.lastDoneMiles
+                val newest = serviceRecordRepository.getRecordsForItem(existing.id).first()
+                    .maxByOrNull { it.date }
                 maintenanceRepository.updateItem(
                     existing.copy(
                         intervalMiles = state.intervalMiles,
                         intervalMonths = state.intervalMonths,
-                        lastDoneMiles = if (isNewest) miles else existing.lastDoneMiles,
-                        lastDoneDate = if (isNewest) state.lastDoneDate else existing.lastDoneDate
+                        lastDoneMiles = newest?.miles ?: miles,
+                        lastDoneDate = newest?.date ?: state.lastDoneDate
                     )
                 )
             } else {

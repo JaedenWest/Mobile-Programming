@@ -161,7 +161,7 @@ class JobScreenViewModel @Inject constructor(
     private suspend fun resyncJob() {
         val item = maintenanceRepository.getItemById(itemId) ?: return
         val records = serviceRecordRepository.getRecordsForItem(itemId).first()
-        val newest = records.maxByOrNull { it.miles } ?: return
+        val newest = records.maxByOrNull { it.date } ?: return
         maintenanceRepository.updateItem(
             item.copy(lastDoneMiles = newest.miles, lastDoneDate = newest.date)
         )
