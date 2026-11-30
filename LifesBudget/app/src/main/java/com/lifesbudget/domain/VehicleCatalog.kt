@@ -1,5 +1,5 @@
 package com.lifesbudget.domain
-
+//Jaeden West
 import java.time.Year
 
 //if app can not connect to wifi use this as base options

@@ -1,5 +1,5 @@
 package com.lifesbudget.domain
-
+//Jaeden West
 //this will hold the 6 body types of a car with a label and icon
 //example(sedan, coupe)
 //this way as the application expands I can add on easily

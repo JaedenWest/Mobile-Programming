@@ -1,5 +1,5 @@
 package com.lifesbudget.data.remote
-
+//Jaeden West
 import com.google.gson.annotations.SerializedName
 
 //gson will fill classes

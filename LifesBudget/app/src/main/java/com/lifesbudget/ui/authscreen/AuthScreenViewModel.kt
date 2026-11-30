@@ -1,5 +1,5 @@
 package com.lifesbudget.ui.authscreen
-
+//Jaeden West
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.lifesbudget.data.auth.AuthRepository

@@ -1,3 +1,4 @@
+//Jaeden West
 package com.lifesbudget.data.auth
 
 import com.google.firebase.auth.FirebaseUser

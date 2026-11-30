@@ -1,5 +1,5 @@
 package com.lifesbudget
-
+//Jaeden West
 import android.app.Application
 import com.lifesbudget.util.NotificationUtils
 import com.lifesbudget.util.StatusAlarm

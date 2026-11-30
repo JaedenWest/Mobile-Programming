@@ -1,5 +1,5 @@
 package com.lifesbudget.domain
-
+//Jaeden West
 //this is for the vehicles table,
 // it's going to tie the userid with each car to the owner
 
