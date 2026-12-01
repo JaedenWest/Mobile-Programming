@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "278974908778",
+    "project_id": "remotetodolist",
+    "storage_bucket": "remotetodolist.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:278974908778:android:972eff5eace4c408083d13",
+        "android_client_info": {
+          "package_name": "com.todolist"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCg3ph8OVwBLpLmoa89gsVw3HM1edQ4ups"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
