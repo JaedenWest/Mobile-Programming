@@ -1,5 +1,5 @@
 package com.lifesbudget.domain
-
+//Jaeden West
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index

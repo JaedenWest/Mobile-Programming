@@ -1,5 +1,5 @@
 package com.lifesbudget.data.remote
-
+//Jaeden West
 import android.util.Log
 import com.lifesbudget.domain.BodyType
 import com.lifesbudget.domain.CatalogModel
