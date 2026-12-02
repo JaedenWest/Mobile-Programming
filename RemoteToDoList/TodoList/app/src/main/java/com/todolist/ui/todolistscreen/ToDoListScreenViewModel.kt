@@ -2,18 +2,17 @@ package com.todolist.ui.todolistscreen
 
 import android.content.Context
 import android.util.Log
+import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.asLiveData
 import androidx.lifecycle.viewModelScope
 import com.todolist.data.auth.AuthRepository
-import dagger.hilt.android.lifecycle.HiltViewModel
 import com.todolist.data.local.TodoListRepository
 import com.todolist.domain.TodoEntity
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 import java.util.UUID
+import javax.inject.Inject
 
 @HiltViewModel
 class ToDoListScreenViewModel @Inject constructor(
@@ -22,13 +21,7 @@ class ToDoListScreenViewModel @Inject constructor(
 ) : ViewModel() {
 
     private val userId: String = authRepository.getCurrentUserId() ?: ""
-
-    val todoListItems: StateFlow<List<TodoEntity>> = repository.getTodoList(userId)
-        .stateIn(
-            viewModelScope,
-            started = SharingStarted.WhileSubscribed(5000),
-            initialValue = emptyList()
-        )
+    val todoListItems: LiveData<List<TodoEntity>> = repository.getTodoList(userId).asLiveData()
 
     fun insertTodoItemToRepository(title: String) {
         viewModelScope.launch {

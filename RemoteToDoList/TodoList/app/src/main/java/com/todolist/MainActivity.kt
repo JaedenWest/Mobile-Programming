@@ -1,7 +1,5 @@
 package com.todolist
 
-import android.Manifest
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
@@ -10,24 +8,23 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.core.app.ActivityCompat
 import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.todolist.ui.MainViewModel
 import com.todolist.ui.authscreen.AuthScreenRoot
 import com.todolist.ui.todoitemscreen.TodoDetailScreenRoot
 import com.todolist.ui.todolistscreen.ToDoListScreenViewModel
 import com.todolist.ui.todolistscreen.TodoListScreenRoot
 import com.todolist.util.NotificationUtils
 import dagger.hilt.android.AndroidEntryPoint
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.todolist.ui.MainViewModel
 
 /**
  * Main Activity for the single-activity architecture.

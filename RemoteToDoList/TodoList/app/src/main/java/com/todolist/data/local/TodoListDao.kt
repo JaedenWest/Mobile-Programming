@@ -19,18 +19,11 @@ interface TodoListDao {
     @Query("SELECT * FROM todo_items WHERE id = :id")
     suspend fun getItemById(id: Int): TodoEntity?
 
-    @Query("SELECT * FROM todo_items WHERE id = :id")
-    fun getItemByIdFlow(id: Int): Flow<TodoEntity?>
-
-
     @Query("SELECT * FROM todo_items WHERE remoteId = :remoteId LIMIT 1")
     suspend fun getItemByRemoteId(remoteId: String): TodoEntity?
 
     @Query("DELETE FROM todo_items WHERE remoteId = :remoteId")
     suspend fun deleteByRemoteId(remoteId: String)
-
-    @Query("SELECT * FROM todo_items WHERE isCompleted = 0 ORDER BY dueDate ASC, id DESC")
-    fun getIncompleteTodoListItems(): Flow<List<TodoEntity>>
 
     @Query("SELECT * FROM todo_items WHERE userId = :userId AND isCompleted = 1")
     suspend fun getCompletedItems(userId: String): List<TodoEntity>

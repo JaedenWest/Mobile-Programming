@@ -1,8 +1,8 @@
 package com.todolist.domain
 
 import androidx.room.Entity
-import androidx.room.PrimaryKey
 import androidx.room.Index
+import androidx.room.PrimaryKey
 
 @Entity(tableName = "todo_items",
     indices = [Index(value = ["remoteId"], unique = true)])

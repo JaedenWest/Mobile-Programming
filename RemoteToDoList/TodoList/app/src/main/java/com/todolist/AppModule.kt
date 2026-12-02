@@ -3,25 +3,23 @@ package com.todolist
 import android.content.Context
 import androidx.room.Room
 import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
+import com.todolist.data.auth.AuthRepository
+import com.todolist.data.auth.AuthRepositoryImpl
 import com.todolist.data.local.TodoListDao
 import com.todolist.data.local.TodoListDatabase
 import com.todolist.data.local.TodoListRepository
+import com.todolist.data.remote.TodoRemoteDataSource
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
-import com.google.firebase.firestore.FirebaseFirestore
-import com.todolist.data.auth.AuthRepository
-import com.todolist.data.auth.AuthRepositoryImpl
 
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-
-
-
     /** Provides the Singleton instance of the Room TodoListDatabase. */
     @Provides
     @Singleton
@@ -62,7 +60,7 @@ object AppModule {
     /** Provides the Singleton TodoListRepository wrapping the DAO. */
     @Provides
     @Singleton
-    fun provideTodoListRepository(todoListDao: TodoListDao): TodoListRepository {
-        return TodoListRepository(todoListDao)
+    fun provideTodoListRepository(todoListDao: TodoListDao, remoteDataSource: TodoRemoteDataSource): TodoListRepository {
+        return TodoListRepository(todoListDao, remoteDataSource)
     }
 }
