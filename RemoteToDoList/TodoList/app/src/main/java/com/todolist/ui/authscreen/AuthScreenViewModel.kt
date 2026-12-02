@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+//everything the login screen shows
 data class AuthUiState(
     val email: String = "",
     val pass: String = "",

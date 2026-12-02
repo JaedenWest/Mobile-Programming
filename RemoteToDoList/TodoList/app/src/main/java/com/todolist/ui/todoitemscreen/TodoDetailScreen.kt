@@ -50,7 +50,7 @@ import com.todolist.domain.TodoEntity
 import com.todolist.util.DateTimeUtils
 import java.util.Calendar
 
-
+//connects the detail screen to its viewmodel
 @Composable
 fun TodoDetailScreenRoot(
     viewModel: TodoDetailScreenViewModel,

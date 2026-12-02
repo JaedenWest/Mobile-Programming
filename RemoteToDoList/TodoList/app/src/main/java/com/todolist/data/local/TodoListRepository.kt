@@ -5,8 +5,11 @@ import com.todolist.data.remote.RemoteChange
 import com.todolist.data.remote.TodoRemoteDataSource
 import com.todolist.domain.TodoEntity
 import kotlinx.coroutines.flow.Flow
-
-class TodoListRepository(private val todoListDao: TodoListDao, private val remoteDataSource: TodoRemoteDataSource) {
+//single source of data for the app
+// every change is saved locally first and then pushed to firebase
+class TodoListRepository(
+    private val todoListDao: TodoListDao,
+    private val remoteDataSource: TodoRemoteDataSource) {
 
     fun getTodoList(userId: String): Flow<List<TodoEntity>> = todoListDao.getAllTodoListItems(userId)
     /** Fetches a single task item by its unique ID. */

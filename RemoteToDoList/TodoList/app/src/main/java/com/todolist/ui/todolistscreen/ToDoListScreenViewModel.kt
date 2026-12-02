@@ -13,7 +13,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import java.util.UUID
 import javax.inject.Inject
-
+//holds the main list for the logged in user and handles actions
 @HiltViewModel
 class ToDoListScreenViewModel @Inject constructor(
     private val repository: TodoListRepository,

@@ -11,18 +11,18 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+//loads one item for the detail screen and saves or deletes it
 @HiltViewModel
 class TodoDetailScreenViewModel @Inject constructor(
     private val repository: TodoListRepository,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-
+//the id of the item being edited
     private val itemId: Int = checkNotNull(savedStateHandle["itemId"])
-
+//the item being edited
     private val _uiState = MutableStateFlow<TodoEntity?>(null)
     val uiState: StateFlow<TodoEntity?> = _uiState.asStateFlow()
-
+//loads the item when the screen opens
     init {
         loadItem()
     }

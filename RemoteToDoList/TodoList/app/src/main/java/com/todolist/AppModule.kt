@@ -20,7 +20,7 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 object AppModule {
-    /** Provides the Singleton instance of the Room TodoListDatabase. */
+    // Provides the Singleton instance of the Room TodoListDatabase.
     @Provides
     @Singleton
     fun provideTodoListDatabase(
@@ -34,17 +34,17 @@ object AppModule {
         .fallbackToDestructiveMigration()
         .build()
     }
-
+//provides the single firebase auth instance used for loggin in
     @Provides
     @Singleton
     fun provideFirebaseAuth(): FirebaseAuth {
         return FirebaseAuth.getInstance()
     }
-
+//tells hilt to use authrepositoryimpl whenever an authrepository is requested
     @Provides
     @Singleton
     fun provideAuthRepository(impl: AuthRepositoryImpl): AuthRepository = impl
-
+//provides the single firebasefirestore instance
     @Provides
     @Singleton
     fun provideFirebaseFirestore(): FirebaseFirestore {

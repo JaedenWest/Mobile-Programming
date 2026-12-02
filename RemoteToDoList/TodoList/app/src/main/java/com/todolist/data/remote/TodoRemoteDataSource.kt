@@ -17,6 +17,7 @@ sealed class RemoteChange {
     data class Removed(val remoteId: String) : RemoteChange()
 }
 
+//handles the reads and writes to firestore for todo items
 @Singleton
 class TodoRemoteDataSource @Inject constructor(
     private val firestore: FirebaseFirestore

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
+//viewmodel that tracks who is logged in
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val authRepository: AuthRepository,

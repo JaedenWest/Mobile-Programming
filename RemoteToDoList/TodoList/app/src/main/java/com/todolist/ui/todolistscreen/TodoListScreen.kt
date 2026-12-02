@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.todolist.domain.TodoEntity
 import com.todolist.util.DateTimeUtils
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedTextField
 
 @Composable
 fun TodoListScreenRoot(
@@ -81,13 +83,6 @@ fun TodoListScreen(
             .padding(24.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
-            text = "To Do List",
-            fontSize = 32.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
-
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -104,6 +99,31 @@ fun TodoListScreen(
                     imageVector = Icons.AutoMirrored.Filled.ExitToApp,
                     contentDescription = "Log out"
                 )
+            }
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            OutlinedTextField(
+                value = textInput,
+                onValueChange = { textInput = it },
+                label = { Text("Add Task") },
+                singleLine = true,
+                modifier = Modifier.weight(1f)
+            )
+
+            Button(
+                onClick = {
+                    if (textInput.isNotBlank()) {
+                        onAddItem(textInput)
+                        textInput = ""
+                    }
+                }
+            ) {
+                Text("Add")
             }
         }
 

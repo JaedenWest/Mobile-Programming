@@ -12,9 +12,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/**
- * Custom BroadcastReceiver triggered by AlarmManager when a task due date arrives.
- */
+
+//  Custom BroadcastReceiver triggered by AlarmManager when a task due date arrives.
+
 class MyToDoListReceiver : BroadcastReceiver() {
 
     @SuppressLint("MissingPermission")

@@ -4,6 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
+//local room id
 @Entity(tableName = "todo_items",
     indices = [Index(value = ["remoteId"], unique = true)])
 data class TodoEntity(

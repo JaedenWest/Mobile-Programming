@@ -10,6 +10,7 @@ import androidx.room.Update
 import com.todolist.domain.TodoEntity
 import kotlinx.coroutines.flow.Flow
 
+//room queries for the todo_items table
 @Dao
 interface TodoListDao {
 
