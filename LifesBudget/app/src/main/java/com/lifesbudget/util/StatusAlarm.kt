@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import java.util.Calendar
-
+//schedules the daily status check, it gets called everytime the app starts and after the phone restars
 object StatusAlarm {
 
     fun schedule(context: Context) {
@@ -14,7 +14,7 @@ object StatusAlarm {
         val pendingIntent = PendingIntent.getBroadcast(
             context, 0, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-
+//sets it to check everything at 9am every morning
         val firstCheck = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, 9)
             set(Calendar.MINUTE, 0)

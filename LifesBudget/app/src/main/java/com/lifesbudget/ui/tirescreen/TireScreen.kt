@@ -88,6 +88,7 @@ fun TireScreen(
     onNavigateBack: () -> Unit
 ) {
     val isMotorcycle = uiState.vehicle?.bodyType == BodyType.MotorCycle.name
+    //look up by name so each tire box finds its own tire
     val tiresByName = uiState.tires.associateBy { it.item.name }
     val namesById = uiState.tires.associate { it.item.id to it.item.name }
     val selectedCount = uiState.selectedIds.size

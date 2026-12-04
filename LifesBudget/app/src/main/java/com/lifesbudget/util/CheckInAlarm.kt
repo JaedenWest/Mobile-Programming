@@ -5,7 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import com.lifesbudget.domain.MaintenanceStatus
-
+//one time reminder after 30 days to get the most updated odometer
 object CheckInAlarm {
 
     private const val DAY_MS = 24L * 60 * 60 * 1000

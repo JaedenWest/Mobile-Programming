@@ -16,10 +16,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import javax.inject.Inject
-
+//runs once a day from statusalarm
+//this checks every job and will send a notification listing anything that turned yellow or red
 @AndroidEntryPoint
 class StatusCheckReceiver : BroadcastReceiver() {
-
+//because receivers dont have a constructor hilt fills these right before onreceive runs
     @Inject
     lateinit var authRepository: AuthRepository
     @Inject

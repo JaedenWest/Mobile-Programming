@@ -49,7 +49,7 @@ class TireScreenViewModel @Inject constructor(
 
     private val _selectedIds = MutableStateFlow<Set<Int>>(emptySet())
     private val _form = MutableStateFlow(ReplaceTiresForm())
-
+//watches the car, its job, its tire history, the selected tires, and the pop-up only tire jobs are kept
     val uiState: StateFlow<TireUiState> = combine(
         vehicleRepository.getVehicleFlow(vehicleId),
         maintenanceRepository.getItemsForVehicle(vehicleId),
@@ -113,7 +113,7 @@ class TireScreenViewModel @Inject constructor(
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             val vehicle = vehicleRepository.getVehicleById(vehicleId) ?: return@launch
-
+//each tire gets its own history
             for (itemId in _selectedIds.value) {
                 val item = maintenanceRepository.getItemById(itemId) ?: continue
                 serviceRecordRepository.insertRecord(

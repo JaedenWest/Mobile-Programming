@@ -7,7 +7,7 @@ import android.content.Intent
 import android.util.Log
 import androidx.annotation.RequiresPermission
 import com.lifesbudget.MainActivity
-
+//runs when the 30 day check in alarm goes off and it shows a notification
 class CheckInReceiver : BroadcastReceiver() {
 
     @RequiresPermission(Manifest.permission.POST_NOTIFICATIONS)
